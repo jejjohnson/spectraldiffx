@@ -4,6 +4,8 @@
 
 **SpectralDiffX** provides composable building blocks for pseudospectral methods built on JAX and [Equinox](https://github.com/patrick-kidger/equinox). It supports **Fourier**, **Chebyshev**, and **spherical harmonic** bases for grids, derivatives, spectral filters, and Helmholtz/Poisson solvers in 1D, 2D, and 3D.
 
+**Scope.** spectraldiffx keeps what a model steps with: the derivatives, filters and solvers, and a dealiased product that a model needs inside its time step. Spectra of a field for analysis, such as the isotropic spectrum, energy and enstrophy spectra and spectral fluxes, belong to [`diagnostix.spectra`](https://github.com/jejjohnson/diagnostix), which runs on any array library.
+
 ---
 
 ## Features
