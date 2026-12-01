@@ -2286,6 +2286,7 @@
 <p>Pseudospectral differentiation, filtering, and PDE solvers in <a href="https://github.com/google/jax">JAX</a> — fully differentiable and JIT-compatible.</p>
 </blockquote>
 <p><strong>SpectralDiffX</strong> provides composable building blocks for pseudospectral methods built on JAX and <a href="https://github.com/patrick-kidger/equinox">Equinox</a>. It supports <strong>Fourier</strong>, <strong>Chebyshev</strong>, and <strong>spherical harmonic</strong> bases for grids, derivatives, spectral filters, and Helmholtz/Poisson solvers in 1D, 2D, and 3D.</p>
+<p><strong>Scope.</strong> spectraldiffx keeps what a model steps with: the derivatives, filters and solvers, and a dealiased product that a model needs inside its time step. Spectra of a field for analysis, such as the isotropic spectrum, energy and enstrophy spectra and spectral fluxes, belong to <a href="https://github.com/jejjohnson/diagnostix"><code>diagnostix.spectra</code></a>, which runs on any array library.</p>
 <hr />
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <table>
