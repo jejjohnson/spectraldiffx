@@ -203,7 +203,7 @@ Each card below says what a library under this skill guarantees.
 A card is enough to call it.
 Load a skill only when its card's last line applies.
 
-### functax · base dependency · 0 of 9 units
+### functax · base dependency · 0 of 10 units
 
 It uses fewer than 3 names of each unit, so no card. The front door is `functax:function-approximation-with-functax`.
 
