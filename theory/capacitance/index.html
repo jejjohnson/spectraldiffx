@@ -2492,7 +2492,7 @@ provides the systematic correction needed to enforce the boundary condition exac
 </ol>
 <div class="admonition info">
 <p class="admonition-title">Offline computation</p>
-<p>Inner-boundary detection (<code>gaussx.grid_coupling_indices</code>, which wraps
+<p>Inner-boundary detection (<code>gaussx_linalg.grid_coupling_indices</code>, which wraps
 across the edges for a periodic base) is performed <strong>once</strong> during the
 offline setup phase and is <strong>not</strong> JIT-traced by JAX. The result is a set of
 index pairs <span class="arithmatex">\((j_b, i_b)\)</span> for <span class="arithmatex">\(b = 1, \ldots, N_b\)</span>.</p>

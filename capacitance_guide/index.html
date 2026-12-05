@@ -2516,7 +2516,7 @@ once) and an <strong>online</strong> phase (cheap, done many times).</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">psi</span> <span class="o">=</span> <span class="n">solver</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>       <span class="c1"># rhs is [Ny, Nx], returns [Ny, Nx]</span>
 </code></pre></div>
 <p>The <code>solver</code> object is an <code>eqx.Module</code> (a pure pytree).  It wraps a
-<a href="https://github.com/jejjohnson/gaussx"><code>gaussx.MaskedOperator</code></a> holding the
+<a href="https://github.com/jejjohnson/gaussx"><code>gaussx_linalg.MaskedOperator</code></a> holding the
 LU-factorised N_b x N_b capacitance matrix, so the online solve is two
 rectangular spectral solves plus an N_b x N_b back-substitution.</p>
 <p><img alt="Capacitance solver on a circular ocean basin. Left: mask with inner-boundary points (red). Center: RHS (ones inside mask). Right: solution psi." src="../images/demo_capacitance/rhs_and_solution.png" /></p>
