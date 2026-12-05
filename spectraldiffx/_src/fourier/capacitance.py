@@ -212,7 +212,9 @@ def build_capacitance_solver(
     # Wet cells reached by the stencil of a dry cell = inner boundary.
     boundary = np.zeros(wet.size, dtype=bool)
     boundary[
-        np.asarray(gaussx_linalg.grid_coupling_indices(jnp.asarray(~wet), periodic=periodic))
+        np.asarray(
+            gaussx_linalg.grid_coupling_indices(jnp.asarray(~wet), periodic=periodic)
+        )
     ] = True
     interior = wet & ~boundary.reshape(wet.shape)
     if not interior.any():

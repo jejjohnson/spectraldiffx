@@ -36,7 +36,7 @@ when adding a solver.
 ### Boundaries
 
 - **Upstream: gaussx** (pinned to a release tag in `[tool.uv.sources]` plus
-  a `>=` floor in `dependencies`). It owns the structured linear algebra:
+  a `>=` floor in `dependencies`; the package is `gaussx-linalg`, import `gaussx_linalg`). It owns the structured linear algebra:
   the capacitance solver is a `gaussx_linalg.MaskedOperator` over a
   `gaussx_linalg.DiagonalizedOperator` / `circulant_from_symbol`, and the Chebyshev
   Helmholtz solvers diagonalise once with `gaussx_linalg.EigenDecomposition` and
@@ -327,7 +327,7 @@ and `docs/llms.txt` (served at the site root); see `docs/agents.md`. When the
 public API or the headline usage changes, update
 `plugins/spectraldiffx/skills/spectral-methods-with-spectraldiffx/` too:
 `tests/test_plugin_skill.py` runs its worked example (slow tier) and checks
-that every `sdx.X` / `spectraldiffx.X` / `gaussx.X` it and the plugin
+that every `sdx.X` / `spectraldiffx.X` / `gaussx_linalg.X` it and the plugin
 reviewer name still exists.
 
 ## Working in the repo

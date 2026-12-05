@@ -4,7 +4,7 @@
 is what agents in downstream projects read before writing pseudospectral
 code on spectraldiffx, so a stale name or a broken example there teaches
 them the wrong API. These tests run its worked example and check that every
-``sdx.X`` / ``spectraldiffx.X`` / ``gaussx.X`` it and the plugin's reviewer
+``sdx.X`` / ``spectraldiffx.X`` / ``gaussx_linalg.X`` it and the plugin's reviewer
 name is a current public name.
 """
 
@@ -27,7 +27,7 @@ if not SKILL.is_file():
 
 _ALIASES = {"sdx": "spectraldiffx"}
 # A name after a dot, not inside a URL or path (github.com/.../spectraldiffx.git).
-_NAME = re.compile(r"(?<![\w./@])(sdx|spectraldiffx|gaussx)\.([A-Za-z]\w*)")
+_NAME = re.compile(r"(?<![\w./@])(sdx|spectraldiffx|gaussx_linalg)\.([A-Za-z]\w*)")
 _BLOCKS = re.compile(r"```python\n(.*?)```", re.S)
 
 

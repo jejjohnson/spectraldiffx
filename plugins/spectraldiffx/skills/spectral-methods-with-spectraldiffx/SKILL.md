@@ -28,9 +28,9 @@ divide-by-`k²` solve, look it up:
        print(f"spectraldiffx.{name}: {doc}")
    ```
 
-2. Compose what exists. Neither spectraldiffx nor gaussx is on PyPI yet;
-   install both from GitHub, gaussx at the tag spectraldiffx pins:
-   `uv add "gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.1.0"
+2. Compose what exists. Neither spectraldiffx nor gaussx-linalg is on PyPI yet;
+   install both from GitHub, gaussx-linalg at the tag spectraldiffx pins:
+   `uv add "gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg"
    "spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git"`.
 
 ## What lives where
