@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/jejjohnson/spectraldiffx/compare/0.1.2...0.1.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** declare gaussx-linalg in place of gaussx ([#182](https://github.com/jejjohnson/spectraldiffx/issues/182)) ([2deebd3](https://github.com/jejjohnson/spectraldiffx/commit/2deebd36fd5cecd3a99c4bb97bcb89469e171451)), closes [#181](https://github.com/jejjohnson/spectraldiffx/issues/181)
+
 ## [0.1.2](https://github.com/jejjohnson/spectraldiffx/compare/0.1.1...0.1.2) (2026-11-21)
 
 
