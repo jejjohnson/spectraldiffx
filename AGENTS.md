@@ -37,10 +37,10 @@ when adding a solver.
 
 - **Upstream: gaussx** (pinned to a release tag in `[tool.uv.sources]` plus
   a `>=` floor in `dependencies`). It owns the structured linear algebra:
-  the capacitance solver is a `gaussx.MaskedOperator` over a
-  `gaussx.DiagonalizedOperator` / `circulant_from_symbol`, and the Chebyshev
-  Helmholtz solvers diagonalise once with `gaussx.EigenDecomposition` and
-  solve 2-D systems with `gaussx.kronecker_sum_solve`. Use gaussx's public
+  the capacitance solver is a `gaussx_linalg.MaskedOperator` over a
+  `gaussx_linalg.DiagonalizedOperator` / `circulant_from_symbol`, and the Chebyshev
+  Helmholtz solvers diagonalise once with `gaussx_linalg.EigenDecomposition` and
+  solve 2-D systems with `gaussx_linalg.kronecker_sum_solve`. Use gaussx's public
   API only; gaussx never imports spectraldiffx.
 - **Upstream: functax** (pinned the same way). It owns the function
   approximation under the grids: the Chebyshev nodes
@@ -121,8 +121,8 @@ find out whether it exists:
 | Gauss–Legendre nodes, associated Legendre functions, a spherical-harmonic transform | `SphericalGrid1D/2D`, `SphericalHarmonicTransform` |
 | A streamfunction / velocity potential on the sphere | `SphericalVorticityInversionSolver`, `SphericalDivergenceInversionSolver`, `SphericalHelmholtzDecomposition` |
 | An exponential or hyperviscosity filter | `SpectralFilter*`, `ChebyshevFilter*`, `SphericalFilter*` |
-| Repeated shifted solves with one small dense matrix; a Kronecker-sum solve | `gaussx.EigenDecomposition`, `gaussx.kronecker_sum_solve` |
-| A masked operator, a capacitance / Woodbury correction | `gaussx.MaskedOperator`, `gaussx.CapacitanceSolver`, `gaussx.DiagonalizedOperator` |
+| Repeated shifted solves with one small dense matrix; a Kronecker-sum solve | `gaussx_linalg.EigenDecomposition`, `gaussx_linalg.kronecker_sum_solve` |
+| A masked operator, a capacitance / Woodbury correction | `gaussx_linalg.MaskedOperator`, `gaussx_linalg.CapacitanceSolver`, `gaussx_linalg.DiagonalizedOperator` |
 | Rejecting complex physical input; `(-1)**n` in the input dtype | `_src/fourier/operators.py::_real`, `_src/fourier/transforms.py::_validate_real`, `_alternating_sign` |
 | A run-time error for a singular / resonant solve under `jit` | `_src/fourier/solvers.py::_check_finite` (`eqx.error_if`) |
 | BC → transform and eigenvalue lookup, 1-D forward / inverse along an axis | `_src/fourier/solvers.py::_BC_DISPATCH`, `_lookup_bc`, `_forward_1d`, `_inverse_1d` |

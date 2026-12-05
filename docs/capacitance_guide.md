@@ -48,7 +48,7 @@ psi = solver(rhs)       # rhs is [Ny, Nx], returns [Ny, Nx]
 ```
 
 The `solver` object is an `eqx.Module` (a pure pytree).  It wraps a
-[`gaussx.MaskedOperator`](https://github.com/jejjohnson/gaussx) holding the
+[`gaussx_linalg.MaskedOperator`](https://github.com/jejjohnson/gaussx) holding the
 LU-factorised N_b x N_b capacitance matrix, so the online solve is two
 rectangular spectral solves plus an N_b x N_b back-substitution.
 

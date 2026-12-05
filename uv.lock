@@ -656,9 +656,26 @@ jax = [
 ]
 
 [[package]]
-name = "gaussx"
-version = "0.8.0"
-source = { git = "https://github.com/jejjohnson/gaussx?tag=v0.8.0#3cea7a54d1c8e5a6215f37574d7ad1e7378e4b41" }
+name = "gaussx-linalg"
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&tag=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
+dependencies = [
+    { name = "einx" },
+    { name = "equinox" },
+    { name = "gaussx-sketch" },
+    { name = "jax" },
+    { name = "jaxlib" },
+    { name = "jaxtyping" },
+    { name = "lineax" },
+    { name = "matfree" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+
+[[package]]
+name = "gaussx-sketch"
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-sketch&tag=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
 dependencies = [
     { name = "einx" },
     { name = "equinox" },
@@ -666,8 +683,6 @@ dependencies = [
     { name = "jaxlib" },
     { name = "jaxtyping" },
     { name = "lineax" },
-    { name = "matfree" },
-    { name = "optimistix" },
 ]
 
 [[package]]
@@ -2822,12 +2837,12 @@ wheels = [
 
 [[package]]
 name = "spectraldiffx"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "." }
 dependencies = [
     { name = "equinox" },
     { name = "functax", extra = ["jax"] },
-    { name = "gaussx" },
+    { name = "gaussx-linalg" },
     { name = "jax" },
     { name = "jaxlib" },
     { name = "jaxtyping" },
@@ -2956,7 +2971,7 @@ requires-dist = [
     { name = "diffrax", marker = "extra == 'examples'", specifier = ">=0.5.0" },
     { name = "equinox" },
     { name = "functax", extras = ["jax"], git = "https://github.com/jejjohnson/functax?tag=v0.0.6" },
-    { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?tag=v0.8.0" },
+    { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&tag=gaussx-v0.10.0" },
     { name = "hydra-core", marker = "extra == 'exp'", specifier = ">=1.3.2" },
     { name = "ipykernel", marker = "extra == 'docs'", specifier = ">=6.29.0" },
     { name = "ipykernel", marker = "extra == 'jlab'", specifier = ">=6.29.0" },
