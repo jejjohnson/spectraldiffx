@@ -5,10 +5,10 @@ subsets of a rectangle (e.g. ocean basins with land masks) using the classic
 capacitance-matrix method (Buzbee, Golub & Nielson 1970).
 
 The linear algebra lives in gaussx: the rectangular finite-difference
-Helmholtz operator is a :class:`gaussx.DiagonalizedOperator` (its eigenbasis
+Helmholtz operator is a :class:`gaussx_linalg.DiagonalizedOperator` (its eigenbasis
 is the FFT / DST-I / DCT-II), the masked problem is a
-:class:`gaussx.MaskedOperator` restricted to the interior cells, and
-``gaussx.solve`` applies the precomputed capacitance correction. This module
+:class:`gaussx_linalg.MaskedOperator` restricted to the interior cells, and
+``gaussx_linalg.solve`` applies the precomputed capacitance correction. This module
 only classifies the grid cells and reshapes fields.
 
 Reference: Buzbee, Golub & Nielson (1970), "On Direct Methods for Solving
@@ -18,7 +18,7 @@ Poisson's Equations", SIAM J. Numer. Anal.
 from __future__ import annotations
 
 import equinox as eqx
-import gaussx
+import gaussx_linalg
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Int
 import numpy as np
@@ -54,7 +54,7 @@ def _idct2(c: Array) -> Array:
 
 def _base_operator(
     shape: tuple[int, int], dx: float, dy: float, lambda_: float, base_bc: str
-) -> gaussx.DiagonalizedOperator:
+) -> gaussx_linalg.DiagonalizedOperator:
     """Rectangular five-point operator ∇² − λ as a diagonalised operator.
 
     The eigenvalues are the FD2 eigenvalues used by ``solve_helmholtz_fft`` /
@@ -68,9 +68,9 @@ def _base_operator(
     eig_fn = {"fft": fft_eigenvalues, "dst": dst1_eigenvalues, "dct": dct2_eigenvalues}
     eig = eig_fn[base_bc](ny, dy)[:, None] + eig_fn[base_bc](nx, dx)[None, :] - lambda_
     if base_bc == "fft":
-        return gaussx.circulant_from_symbol(eig)
+        return gaussx_linalg.circulant_from_symbol(eig)
     forward, inverse = (_dst1, _idst1) if base_bc == "dst" else (_dct2, _idct2)
-    return gaussx.DiagonalizedOperator(eig, forward, inverse, shape, normal=True)
+    return gaussx_linalg.DiagonalizedOperator(eig, forward, inverse, shape, normal=True)
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +103,7 @@ class CapacitanceSolver(eqx.Module):
 
     Attributes
     ----------
-    operator : gaussx.MaskedOperator
+    operator : gaussx_linalg.MaskedOperator
         ``B[I][:, I]`` with its precomputed capacitance factorisation.
     interior_indices : Int[Array, "Ni"]
         Flat (row-major) indices of the interior cells ``I``.
@@ -117,7 +117,7 @@ class CapacitanceSolver(eqx.Module):
         Rectangular base: ``"fft"``, ``"dst"`` or ``"dct"`` (static).
     """
 
-    operator: gaussx.MaskedOperator
+    operator: gaussx_linalg.MaskedOperator
     interior_indices: Int[Array, " Ni"]
     shape: tuple[int, int] = eqx.field(static=True)
     dx: float = eqx.field(static=True)
@@ -143,7 +143,7 @@ class CapacitanceSolver(eqx.Module):
         """
         ny, nx = self.shape
         f_interior = rhs.reshape(ny * nx)[self.interior_indices]
-        psi_interior = gaussx.solve(self.operator, f_interior)
+        psi_interior = gaussx_linalg.solve(self.operator, f_interior)
         psi = jnp.zeros(ny * nx, dtype=psi_interior.dtype)
         return psi.at[self.interior_indices].set(psi_interior).reshape(ny, nx)
 
@@ -161,7 +161,7 @@ def build_capacitance_solver(
        4-connected to a dry cell; with ``base_bc="fft"`` neighbours wrap
        around the periodic rectangle. The remaining wet cells are the
        interior unknowns.
-    2. **Delegate to gaussx** — ``gaussx.MaskedOperator`` over the
+    2. **Delegate to gaussx** — ``gaussx_linalg.MaskedOperator`` over the
        rectangular base operator, with the inner boundary as its coupling
        set, factorises the ``N_b × N_b`` capacitance matrix once.
 
@@ -212,7 +212,9 @@ def build_capacitance_solver(
     # Wet cells reached by the stencil of a dry cell = inner boundary.
     boundary = np.zeros(wet.size, dtype=bool)
     boundary[
-        np.asarray(gaussx.grid_coupling_indices(jnp.asarray(~wet), periodic=periodic))
+        np.asarray(
+            gaussx_linalg.grid_coupling_indices(jnp.asarray(~wet), periodic=periodic)
+        )
     ] = True
     interior = wet & ~boundary.reshape(wet.shape)
     if not interior.any():
@@ -222,11 +224,11 @@ def build_capacitance_solver(
         )
 
     flat = jnp.asarray(interior.ravel())
-    operator = gaussx.MaskedOperator(
+    operator = gaussx_linalg.MaskedOperator(
         _base_operator(wet.shape, dx, dy, lambda_, base_bc),
         flat,
         flat,
-        coupling_indices=gaussx.grid_coupling_indices(
+        coupling_indices=gaussx_linalg.grid_coupling_indices(
             jnp.asarray(interior), periodic=periodic
         ),
     )

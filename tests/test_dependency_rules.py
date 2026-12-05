@@ -55,7 +55,9 @@ FORBIDDEN: dict[str, str] = {
 
 #: stack libraries spectraldiffx may use: import name -> distribution
 ALLOWED: dict[str, str] = {
-    "gaussx": "gaussx",
+    "gaussx_infer": "gaussx-infer",
+    "gaussx_linalg": "gaussx-linalg",
+    "gaussx_sketch": "gaussx-sketch",
     "geocatalog": "geotoolz-catalog",
     "geocloud": "geotoolz-cloud",
     "geoops": "geotoolz-ops",

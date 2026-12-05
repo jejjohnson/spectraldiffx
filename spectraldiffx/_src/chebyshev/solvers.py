@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Literal
 
 import equinox as eqx
-import gaussx
+import gaussx_linalg
 import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Num
@@ -49,7 +49,7 @@ class _Neumann1D(eqx.Module):
     (N−1,)) marks the constant eigenvector of the eliminated operator.
     """
 
-    factorization: gaussx.EigenDecomposition
+    factorization: gaussx_linalg.EigenDecomposition
     Kg: Array
     KI: Array
     null: Array
@@ -102,7 +102,7 @@ class ChebyshevHelmholtzSolver1D(eqx.Module):
         (E − α) u_I = f_I − D²_IB D_BB⁻¹ g,    E := D²_II − D²_IB D_BB⁻¹ D_BI
 
     In both cases E depends only on the grid, so it is diagonalised once
-    at construction (:class:`gaussx.EigenDecomposition`), E = Q Λ Q⁻¹, and
+    at construction (:class:`gaussx_linalg.EigenDecomposition`), E = Q Λ Q⁻¹, and
     every solve is
 
         u_I = Q · diag(1 / (λ − α)) · Q⁻¹ · r                         O(N²)
@@ -151,7 +151,7 @@ class ChebyshevHelmholtzSolver1D(eqx.Module):
     # Boundary columns of D², D²[I, B] with B = {0, N}; shape (N−1, 2)
     _D2_IB: Array | None
     # Dirichlet interior operator E = D²_II
-    _dirichlet: gaussx.EigenDecomposition | None
+    _dirichlet: gaussx_linalg.EigenDecomposition | None
     # Neumann-eliminated operator and boundary lifting
     _neumann: _Neumann1D | None
 
@@ -167,11 +167,11 @@ class ChebyshevHelmholtzSolver1D(eqx.Module):
         I = np.arange(1, N)
         B = np.array([0, N])
         self._D2_IB = jnp.asarray(D2[np.ix_(I, B)])
-        self._dirichlet = gaussx.EigenDecomposition.from_matrix(D2[np.ix_(I, I)])
+        self._dirichlet = gaussx_linalg.EigenDecomposition.from_matrix(D2[np.ix_(I, I)])
 
         Kg = np.linalg.inv(D[np.ix_(B, B)])
         KI = Kg @ D[np.ix_(B, I)]
-        fac = gaussx.EigenDecomposition.from_matrix(
+        fac = gaussx_linalg.EigenDecomposition.from_matrix(
             D2[np.ix_(I, I)] - D2[np.ix_(I, B)] @ KI
         )
         null = jnp.zeros(N - 1, dtype=bool).at[jnp.argmin(jnp.abs(fac.eigenvalues))]
@@ -373,7 +373,7 @@ class ChebyshevHelmholtzSolver2D(eqx.Module):
         Û[j, i] ← Û[j, i] / (λy_j + λx_i − α)
         U = Qy Û Qxᵀ
 
-    (:func:`gaussx.kronecker_sum_solve`), i.e. four small matrix–matrix
+    (:func:`gaussx_linalg.kronecker_sum_solve`), i.e. four small matrix–matrix
     products: O(Nx·Ny·(Nx + Ny)) per call
     for any α (vs O((Nx·Ny)³) for the dense Kronecker system), and α may
     be traced.  If the solver is constructed inside a traced function from
@@ -403,8 +403,8 @@ class ChebyshevHelmholtzSolver2D(eqx.Module):
 
     grid: ChebyshevGrid2D
     # Interior diagonalisations Ax = Dx²[I, I] (Nx−1), Ay = Dy²[I, I] (Ny−1)
-    _diag_x: gaussx.EigenDecomposition | None
-    _diag_y: gaussx.EigenDecomposition | None
+    _diag_x: gaussx_linalg.EigenDecomposition | None
+    _diag_y: gaussx_linalg.EigenDecomposition | None
 
     def __init__(self, grid: ChebyshevGrid2D):
         self.grid = grid
@@ -415,8 +415,8 @@ class ChebyshevHelmholtzSolver2D(eqx.Module):
         if Dx2 is None or Dy2 is None:
             self._diag_x = self._diag_y = None
             return
-        self._diag_x = gaussx.EigenDecomposition.from_matrix(Dx2[1:-1, 1:-1])
-        self._diag_y = gaussx.EigenDecomposition.from_matrix(Dy2[1:-1, 1:-1])
+        self._diag_x = gaussx_linalg.EigenDecomposition.from_matrix(Dx2[1:-1, 1:-1])
+        self._diag_y = gaussx_linalg.EigenDecomposition.from_matrix(Dy2[1:-1, 1:-1])
 
     def solve(
         self,
@@ -487,7 +487,7 @@ class ChebyshevHelmholtzSolver2D(eqx.Module):
 
         # Ay U + U Axᵀ − α U = R: a shifted Kronecker sum, Ay on axis 0 (y)
         # and Ax on axis 1 (x), solved by rotation into the eigenbases.
-        U = gaussx.kronecker_sum_solve((dy, dx), R, alpha)
+        U = gaussx_linalg.kronecker_sum_solve((dy, dx), R, alpha)
         return bc.at[1:-1, 1:-1].set(U)
 
     def _solve_dense(self, f: Array, alpha: float | Array, bc: Array) -> Array:

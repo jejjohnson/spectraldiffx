@@ -4,7 +4,7 @@
 grouped exactly as the API reference groups it (one section per
 ``docs/api/<family>/<page>.md``, one sub-section per heading on that page),
 with the first sentence of its docstring. It then lists the public API of
-gaussx, the structured linear algebra spectraldiffx builds on, and of the
+gaussx-linalg, the structured linear algebra spectraldiffx builds on, and of the
 functax modules its grids take their nodes, quadrature rules, Legendre
 functions and Chebyshev transforms from. Agents and people search it before
 writing a helper ("Reuse before you write" in ``AGENTS.md``).
@@ -47,7 +47,7 @@ PACKAGES: dict[str, list[str]] = {
 }
 
 UPSTREAM: dict[str, list[str]] = {
-    "gaussx": ["gaussx"],
+    "gaussx-linalg": ["gaussx_linalg"],
     "functax": [
         "functax.geometry",
         "functax.quad",
@@ -56,7 +56,7 @@ UPSTREAM: dict[str, list[str]] = {
     ],
 }
 UPSTREAM_BLURB = {
-    "gaussx": (
+    "gaussx-linalg": (
         "Structured linear algebra. spectraldiffx uses it for the masked-domain"
         " capacitance solver (`DiagonalizedOperator`, `circulant_from_symbol`,"
         " `MaskedOperator`, `grid_coupling_indices`, `solve`) and the Chebyshev"
@@ -81,7 +81,7 @@ UPSTREAM_BLURB = {
 ALLOWED_SHARED_NAMES: dict[str, str] = {
     "CapacitanceSolver": (
         "spectraldiffx's is the masked-domain Poisson / Helmholtz solver built by"
-        " build_capacitance_solver (on gaussx.MaskedOperator); gaussx's is the"
+        " build_capacitance_solver (on gaussx_linalg.MaskedOperator); gaussx's is the"
         " generic point-constraint capacitance correction around any base solver"
     ),
     "ChebyshevTransform1D": (
@@ -318,7 +318,7 @@ def render() -> str:
         "",
         f"Every public name in spectraldiffx ({total} of them), each listed once",
         "and grouped as the API reference groups it, with the first sentence of",
-        "its docstring; then the public API of gaussx and of the functax modules",
+        "its docstring; then the public API of gaussx-linalg and of the functax modules",
         "spectraldiffx builds on. Search this page before writing a helper: if",
         "what you need is here, compose it; if it is almost here, extend it where",
         "it lives. Regenerate with `make capabilities` after changing a public",
