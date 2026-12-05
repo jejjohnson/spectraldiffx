@@ -27,7 +27,7 @@ dependencies = [
     "jax>=0.4.30",
     "jaxlib>=0.4.30",
     "equinox",
-    "gaussx>=0.6.5",
+    "gaussx-linalg>=0.10.0",
     "functax[jax]>=0.0.6",
     "numpy>=1.26.0",
 ]
@@ -35,13 +35,14 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/jejjohnson/spectraldiffx"
 
-# gaussx provides the generic capacitance / Woodbury correction used by the
+# gaussx-linalg provides the generic capacitance / Woodbury correction used by the
 # masked-domain capacitance solver, and the eigenfactorization /
 # Kronecker-sum solves behind the Chebyshev Helmholtz solvers. functax
 # provides the Chebyshev nodes and transforms, the Clenshaw–Curtis and
 # Gauss–Legendre rules and the associated Legendre functions of the grids.
 [tool.uv.sources]
-gaussx = { git = "https://github.com/jejjohnson/gaussx", tag = "v0.8.0" }
+# Every gaussx package in this repo names the same tag, gaussx-v0.10.0.
+gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", tag = "gaussx-v0.10.0", subdirectory = "packages/gaussx-linalg" }
 functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.6" }
 
 [project.optional-dependencies]
