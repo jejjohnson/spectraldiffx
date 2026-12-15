@@ -121,6 +121,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
+strict_markers = true
 filterwarnings = [
     "error",
     "ignore::DeprecationWarning",
@@ -129,8 +130,10 @@ filterwarnings = [
 ]
 testpaths = ["spectraldiffx", "tests"]
 markers = [
-    "slow: individually expensive tests (> ~3 s); skipped in PR CI, run by tests-extended.yml",
-    "integration: end-to-end workflows; skipped in PR CI, run by tests-extended.yml",
+    "docs: reads a README, a docs page, a notebook or a skill card",
+    "slow: correct but over the 5 s unit budget; runs after the merge",
+    "integration: an end-to-end workflow, or several stack libraries together; runs after the merge",
+    "validation: compares with a reference outside the repository; runs weekly",
 ]
 xfail_strict = true
 
@@ -138,6 +141,8 @@ xfail_strict = true
 line-length = 88
 target-version = "py312"
 exclude = ["docs/", "notebooks/"]
+# synced from pypackage_template, with the template's own style
+extend-exclude = [".github/scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -195,6 +200,17 @@ force-sort-within-sections = true
 
 [tool.ruff.format]
 docstring-code-format = true
+
+# What this repository's CI does differently from the rest of the stack; the
+# options are listed in .github/scripts/ci.py.
+[tool.geostack.ci]
+pytest = ["-n", "auto"]
+
+# The old CI ran `pytest tests`; `spectraldiffx` is a testpath for nothing but
+# its own doctests, which are not collected.
+[[tool.geostack.ci.lanes]]
+name = "tests"
+paths = ["tests"]
 
 [tool.coverage.report]
 fail_under = 50
