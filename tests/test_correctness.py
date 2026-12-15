@@ -34,6 +34,7 @@ from spectraldiffx._src.fourier.solvers import SpectralHelmholtzSolver2D
 from spectraldiffx._src.spherical.grid import SphericalGrid1D
 from spectraldiffx._src.spherical.operators import SphericalDerivative1D
 
+
 # ---------------------------------------------------------------------------
 # 1. Parseval's Theorem
 # ---------------------------------------------------------------------------

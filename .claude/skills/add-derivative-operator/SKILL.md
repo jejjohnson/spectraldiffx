@@ -1,6 +1,6 @@
 ---
 name: add-derivative-operator
-description: Add a derivative or physics operator to spectraldiffx — a method on SpectralDerivative1D/2D/3D, ChebyshevDerivative1D/2D/3D or SphericalDerivative1D/2D (gradient-type, Laplacian-type, Jacobian, advection, inversion), or a new operator class — with the right spectral symbol, the linear-vs-nonlinear dealiasing rule, real-input guards, analytic tests, the tracing registry, docs and capability index. Use when asked to add, port or fix a spectral derivative, differential operator, vorticity / streamfunction / advection term in spectraldiffx/_src/*/operators.py.
+description: Add a derivative or physics operator to spectraldiffx — a method on SpectralDerivative1D/2D/3D, ChebyshevDerivative1D/2D/3D or SphericalDerivative1D/2D (gradient-type, Laplacian-type, Jacobian, advection, inversion), or a new operator class — with the right spectral symbol, the linear-vs-nonlinear dealiasing rule, real-input guards, analytic tests, the tracing registry, docs and capability index. Use when asked to add, port or fix a spectral derivative, differential operator, vorticity / streamfunction / advection term in src/spectraldiffx/_src/*/operators.py.
 ---
 
 # Add a derivative operator
@@ -10,7 +10,7 @@ Read "1. Grids", "2. Operators and filters" and "5. JAX numerics" under
 
 ## 1. Make sure it does not exist yet
 
-- Search `docs/api/capabilities.md` and the classes' methods:
+- Search `docs/capabilities.md` and the classes' methods:
   `SpectralDerivative2D` already has `gradient`, `divergence`, `curl`,
   `laplacian`, `biharmonic`, `hyperviscosity`, `inverse_laplacian`,
   `velocity_from_streamfunction`, `jacobian`, `apply_dealias`,
@@ -64,10 +64,10 @@ another).
   `::: spectraldiffx.<Class>` entry (mkdocstrings lists members): nothing
   to export, and the capability index (classes, not methods) is
   unchanged.
-- A new **class**: `_src/<family>/__init__.py`, `spectraldiffx/__init__.py`
+- A new **class**: `_src/<family>/__init__.py`, `src/spectraldiffx/__init__.py`
   (import and sorted `__all__`), `::: spectraldiffx.<Class>` on
   `docs/api/<family>/operators.md` (`tests/test_api_docs.py`),
-  `make capabilities`.
+  `uv run poe capabilities`.
 - If users will reach for it, a short runnable example in the matching
   guide or theory page (fences run in `tests/test_docs.py`).
 

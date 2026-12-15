@@ -19,11 +19,12 @@ where:
 
 The challenge is that DST, DCT, and FFT solvers can only invert the operator $L = \nabla^2 - \lambda$ on the **full rectangle** $R$, not on the masked subdomain $\Omega$.
 
-!!! note "Why not just zero out dry cells?"
-    Simply setting $f = 0$ outside $\Omega$ and solving on $R$ does **not** enforce $\psi = 0$
-    at the irregular boundary. The rectangular solve has no knowledge of the mask geometry,
-    so $\psi$ will generally be nonzero at inner-boundary points. The capacitance matrix method
-    provides the systematic correction needed to enforce the boundary condition exactly.
+:::{note} Why not just zero out dry cells?
+Simply setting $f = 0$ outside $\Omega$ and solving on $R$ does **not** enforce $\psi = 0$
+at the irregular boundary. The rectangular solve has no knowledge of the mask geometry,
+so $\psi$ will generally be nonzero at inner-boundary points. The capacitance matrix method
+provides the systematic correction needed to enforce the boundary condition exactly.
+:::
 
 ---
 
@@ -70,11 +71,12 @@ $$K = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 1 & 1 \\ 0 & 1 & 0 \end{pmatrix}$$
 
 3. The inner boundary is the intersection: $\mathcal{B} = \text{dilate}(E, K) \cap M$
 
-!!! info "Offline computation"
-    Inner-boundary detection (`gaussx_linalg.grid_coupling_indices`, which wraps
-    across the edges for a periodic base) is performed **once** during the
-    offline setup phase and is **not** JIT-traced by JAX. The result is a set of
-    index pairs $(j_b, i_b)$ for $b = 1, \ldots, N_b$.
+:::{note} Offline computation
+Inner-boundary detection (`gaussx_linalg.grid_coupling_indices`, which wraps
+across the edges for a periodic base) is performed **once** during the
+offline setup phase and is **not** JIT-traced by JAX. The result is a set of
+index pairs $(j_b, i_b)$ for $b = 1, \ldots, N_b$.
+:::
 
 ![Capacitance solver on a circular ocean basin. Left: mask with inner-boundary points (red). Center: RHS (ones inside mask). Right: solution psi.](../images/demo_capacitance/rhs_and_solution.png)
 
@@ -96,11 +98,12 @@ $$G \in \mathbb{R}^{N_b \times (N_y \cdot N_x)}$$
 
 where row $k$ is the flattened Green's function $g_k$. This matrix enables efficient matrix-vector products during the online solve.
 
-!!! warning "Memory cost"
-    The Green's function matrix $G$ has $N_b \times N_y \times N_x$ entries. For a $256 \times 256$
-    grid with $N_b = 200$ boundary points, this is approximately $200 \times 65{,}536 \approx 13$
-    million entries ($\sim$100 MB in float64). For larger grids, this can become the dominant
-    memory cost.
+:::{warning} Memory cost
+The Green's function matrix $G$ has $N_b \times N_y \times N_x$ entries. For a $256 \times 256$
+grid with $N_b = 200$ boundary points, this is approximately $200 \times 65{,}536 \approx 13$
+million entries ($\sim$100 MB in float64). For larger grids, this can become the dominant
+memory cost.
+:::
 
 ---
 
@@ -138,12 +141,13 @@ The final result is then masked: $\psi \leftarrow \psi \odot M$ to ensure the so
 
 **Total online cost:** $O(N_y N_x \log(N_y N_x) + N_b \cdot N_y N_x)$
 
-!!! tip "JIT-compatible"
-    All four steps of the online solve use pure JAX operations (spectral transforms,
-    array indexing, matrix-vector products) and are fully compatible with `jax.jit`.
-    The pre-computed arrays ($C^{-1}$, $G$, boundary indices) are stored as static
-    fields of an `equinox.Module`, so the solver can be JIT-compiled, vmapped, and
-    differentiated.
+:::{tip} JIT-compatible
+All four steps of the online solve use pure JAX operations (spectral transforms,
+array indexing, matrix-vector products) and are fully compatible with `jax.jit`.
+The pre-computed arrays ($C^{-1}$, $G$, boundary indices) are stored as static
+fields of an `equinox.Module`, so the solver can be JIT-compiled, vmapped, and
+differentiated.
+:::
 
 ![Boundary enforcement. Left: rectangular DST solve without correction -- nonzero psi at boundary points. Right: capacitance-corrected solution -- psi approx 0 at all boundary points.](../images/demo_capacitance/boundary_before_after.png)
 
@@ -164,10 +168,11 @@ $$N_b = O(\text{perimeter}) \sim O\!\left(\sqrt{N_y N_x}\right)$$
 
 so the correction step costs $O\!\left((N_y N_x)^{3/2}\right)$, which is usually **subdominant** to the $O(N_y N_x \log(N_y N_x))$ spectral solve for moderate grid sizes.
 
-!!! note "When does the correction dominate?"
-    For very fine grids or domains with long, fractal-like boundaries (large $N_b$),
-    the $O(N_b \cdot N_y N_x)$ correction step can dominate the total cost. In such cases,
-    consider using iterative solvers (conjugate gradient) instead.
+:::{note} When does the correction dominate?
+For very fine grids or domains with long, fractal-like boundaries (large $N_b$),
+the $O(N_b \cdot N_y N_x)$ correction step can dominate the total cost. In such cases,
+consider using iterative solvers (conjugate gradient) instead.
+:::
 
 ---
 
@@ -213,11 +218,12 @@ The capacitance matrix method is powerful but has clear trade-offs:
 | Preconditioned CG | $O(N_y N_x)$ | $O(k_{\text{iter}} \cdot N_y N_x)$ | Large irregular domains, one-off solves |
 | Geometric multigrid | $O(N_y N_x)$ | $O(N_y N_x)$ | Very large problems, optimal scaling |
 
-!!! tip "Rule of thumb"
-    Use the **capacitance matrix** when $N_b < 500$ and you need many repeated solves
-    (e.g., time-stepping a PDE). Use **conjugate gradient** for large domains, one-off solves,
-    or when memory is constrained. Use **multigrid** for the largest problems where optimal
-    $O(N)$ scaling is required.
+:::{tip} Rule of thumb
+Use the **capacitance matrix** when $N_b < 500$ and you need many repeated solves
+(e.g., time-stepping a PDE). Use **conjugate gradient** for large domains, one-off solves,
+or when memory is constrained. Use **multigrid** for the largest problems where optimal
+$O(N)$ scaling is required.
+:::
 
 ---
 

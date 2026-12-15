@@ -13,6 +13,7 @@ from spectraldiffx._src.spherical.operators import (
     SphericalDerivative2D,
 )
 
+
 # ---------------------------------------------------------------------------
 # SphericalDerivative1D tests
 # ---------------------------------------------------------------------------

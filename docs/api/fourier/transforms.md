@@ -1,7 +1,7 @@
 # Spectral Transforms
 
 DST and DCT transforms (types I–IV) with optional orthonormal normalization.
-See the [theory page](../../theory/spectral_transforms.md) for mathematical definitions.
+See the [theory page](../../spectral-transforms/) for mathematical definitions.
 
 ## 1-D Transforms
 

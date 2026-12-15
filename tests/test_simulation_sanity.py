@@ -16,6 +16,7 @@ from spectraldiffx._src.fourier.grid import FourierGrid1D, FourierGrid2D
 from spectraldiffx._src.fourier.operators import SpectralDerivative2D
 from spectraldiffx._src.fourier.solvers import SpectralHelmholtzSolver2D
 
+
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

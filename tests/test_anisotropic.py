@@ -14,6 +14,7 @@ import pytest
 
 import spectraldiffx as sdx
 
+
 LX, LY, LZ = 2 * np.pi, 1.0, 3.0
 KX, KY, KZ = 2 * np.pi / LX * 1, 2 * np.pi / LY * 2, 2 * np.pi / LZ * 1
 

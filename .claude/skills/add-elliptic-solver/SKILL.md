@@ -1,6 +1,6 @@
 ---
 name: add-elliptic-solver
-description: Add or extend an elliptic (Poisson / Helmholtz) solver in spectraldiffx — a new per-axis boundary condition (eigenvalues + _BC_DISPATCH entry + ghost-point correction), a new Fourier solve function or eqx.Module solver class, a Chebyshev or spherical solver, or a capacitance base — with the BC ↔ transform ↔ eigenvalue pairing, the null-mode and resonance policy, the dense-matrix tests, docs and capability index. Use when asked to add, port or fix a Poisson, Helmholtz, Laplace or inversion solver, a boundary condition, or an eigenvalue formula in spectraldiffx/_src/*/solvers.py, eigenvalues.py or capacitance.py.
+description: Add or extend an elliptic (Poisson / Helmholtz) solver in spectraldiffx — a new per-axis boundary condition (eigenvalues + _BC_DISPATCH entry + ghost-point correction), a new Fourier solve function or eqx.Module solver class, a Chebyshev or spherical solver, or a capacitance base — with the BC ↔ transform ↔ eigenvalue pairing, the null-mode and resonance policy, the dense-matrix tests, docs and capability index. Use when asked to add, port or fix a Poisson, Helmholtz, Laplace or inversion solver, a boundary condition, or an eigenvalue formula in src/spectraldiffx/_src/*/solvers.py, eigenvalues.py or capacitance.py.
 ---
 
 # Add an elliptic solver or boundary condition
@@ -10,7 +10,7 @@ Read "4. Elliptic solvers" and "5. JAX numerics" under "The contracts" in
 
 ## 1. Make sure it does not exist yet
 
-- Search `docs/api/capabilities.md` (Fourier: Spectral Elliptic Solvers,
+- Search `docs/capabilities.md` (Fourier: Spectral Elliptic Solvers,
   Eigenvalue Helpers, Capacitance Solver; Chebyshev and spherical solvers).
   Any combination of the nine per-axis BCs in `_BC_DISPATCH`
   (`_src/fourier/solvers.py`) is already solvable in 2-D and 3-D through
@@ -78,14 +78,14 @@ Read "4. Elliptic solvers" and "5. JAX numerics" under "The contracts" in
 ## 4. Export and document
 
 - `_src/fourier/__init__.py` (or the family's `__init__.py`), then
-  `spectraldiffx/__init__.py`: import and `__all__` (sorted, ruff `RUF022`).
+  `src/spectraldiffx/__init__.py`: import and `__all__` (sorted, ruff `RUF022`).
 - `::: spectraldiffx.<name>` on `docs/api/fourier/solvers.md` (layer 0 or
   layer 1 section), `docs/api/fourier/eigenvalues.md`,
   `docs/api/chebyshev/solvers.md` or `docs/api/spherical/solvers.md`
   (`tests/test_api_docs.py`); the BC table in
   `docs/elliptic_solvers_guide.md` / `docs/theory/elliptic_solvers.md` if
   you added a BC (fences in the guide run in `tests/test_docs.py`).
-- `make capabilities`.
+- `uv run poe capabilities`.
 - finitevolX re-exports these solvers by name: never rename one without a
   `DeprecationWarning` alias.
 

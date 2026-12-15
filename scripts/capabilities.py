@@ -1,6 +1,6 @@
 """Generate, or check, the capability index: every public name in spectraldiffx.
 
-``docs/api/capabilities.md`` lists each name in ``spectraldiffx.__all__`` once,
+``docs/capabilities.md`` lists each name in ``spectraldiffx.__all__`` once,
 grouped exactly as the API reference groups it (one section per
 ``docs/api/<family>/<page>.md``, one sub-section per heading on that page),
 with the first sentence of its docstring. It then lists the public API of
@@ -11,7 +11,7 @@ writing a helper ("Reuse before you write" in ``AGENTS.md``).
 
 Usage::
 
-    make capabilities                                   # rewrite the index
+    uv run poe capabilities                                   # rewrite the index
     uv run python scripts/capabilities.py --check       # fail if stale
 
 ``tests/test_capabilities.py`` runs the check in the fast tier. The upstream
@@ -26,18 +26,19 @@ reason.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import importlib
 import importlib.metadata
 import inspect
-from pathlib import Path
 import re
 import sys
 import types
 import typing
+from collections import defaultdict
+from pathlib import Path
+
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = ROOT / "docs" / "api" / "capabilities.md"
+INDEX = ROOT / "docs" / "capabilities.md"
 API_DIR = ROOT / "docs" / "api"
 MKDOCS = ROOT / "mkdocs.yml"
 
@@ -110,7 +111,7 @@ def _first_line(text: str) -> str:
     """The docstring's summary: its first sentence, on one line."""
     paragraph = text.strip().split("\n\n")[0]
     line = " ".join(part.strip() for part in paragraph.splitlines())
-    # mkdocs-autorefs links resolve only in the docs that wrote them.
+    # autorefs links resolve only in the docs that wrote them.
     line = _AUTOREF.sub(r"\1", line)
     sentence = _SENTENCE_END.split(line, maxsplit=1)[0]
     if sentence != line:
@@ -192,14 +193,12 @@ def _public(module: types.ModuleType) -> list[str]:
 
 
 def _api_pages() -> list[Path]:
-    """The API reference pages, in the order the MkDocs nav lists them."""
-    nav = re.findall(r"\b(api/\S+?\.md)\b", MKDOCS.read_text(encoding="utf-8"))
-    pages = [API_DIR.parent / p for p in dict.fromkeys(nav)]
+    """The API reference pages, in the order the nav in mkdocs.yml lists them."""
+    nav = re.findall(r":\s(\S+?\.md)\b", MKDOCS.read_text(encoding="utf-8"))
+    pages = [API_DIR / p for p in dict.fromkeys(nav)]
     listed = set(pages)
     rest = sorted(p for p in API_DIR.rglob("*.md") if p not in listed)
-    return [p for p in pages if p.is_file() and p != INDEX] + [
-        p for p in rest if p != INDEX
-    ]
+    return [p for p in pages if p.is_file()] + rest
 
 
 def _page_layout(page: Path) -> tuple[str, list[tuple[str, list[str]]]]:
@@ -321,7 +320,7 @@ def render() -> str:
         "its docstring; then the public API of gaussx-linalg and of the functax modules",
         "spectraldiffx builds on. Search this page before writing a helper: if",
         "what you need is here, compose it; if it is almost here, extend it where",
-        "it lives. Regenerate with `make capabilities` after changing a public",
+        "it lives. Regenerate with `uv run poe capabilities` after changing a public",
         "API (`tests/test_capabilities.py` checks it is current).",
         "",
         *package_part,
@@ -362,7 +361,7 @@ def main() -> int:
     if args.check:
         current = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
         if stale(current, text):
-            print(f"{INDEX.relative_to(ROOT)} is stale; run `make capabilities`")
+            print(f"{INDEX.relative_to(ROOT)} is stale; run `uv run poe capabilities`")
             status = 1
     else:
         INDEX.write_text(text, encoding="utf-8")

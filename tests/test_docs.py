@@ -8,8 +8,9 @@ recorded below.
 
 from pathlib import Path
 
-from mktestdocs import check_md_file
 import pytest
+from mktestdocs import check_md_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
 

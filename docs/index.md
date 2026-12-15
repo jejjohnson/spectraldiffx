@@ -44,26 +44,31 @@ du_dx = deriv(u, order=1)  # ≈ cos(x)
 
 ## Navigation
 
-<div class="grid cards" markdown>
+::::{grid} 1 2 2 3
 
-- :material-download: **[Installation](installation.md)**
+:::{card} Installation
+:link: installation.md
+Install SpectralDiffX from GitHub or set up a development environment.
+:::
 
-    Install SpectralDiffX from GitHub or set up a development environment.
+:::{card} Quick Start
+:link: quickstart.md
+Get up and running with your first spectral computation in minutes.
+:::
 
-- :material-rocket-launch: **[Quick Start](quickstart.md)**
+:::{card} Theory
+:link: theory/overview.md
+Rigorous mathematical background on Fourier, Chebyshev, and spherical harmonic methods.
+:::
 
-    Get up and running with your first spectral computation in minutes.
+:::{card} Examples
+:link: notebooks/demo_1d.ipynb
+Worked examples including KdV solitons, 2D turbulence, and QG models.
+:::
 
-- :material-book-open-variant: **[Theory](theory/index.md)**
+:::{card} API Reference
+:link: https://jejjohnson.github.io/spectraldiffx/reference/
+Complete API documentation for all public classes and functions.
+:::
 
-    Rigorous mathematical background on Fourier, Chebyshev, and spherical harmonic methods.
-
-- :material-code-braces: **[Examples](notebooks/demo_1d.py)**
-
-    Worked examples including KdV solitons, 2D turbulence, and QG models.
-
-- :material-api: **[API Reference](api/fourier/grids.md)**
-
-    Complete API documentation for all public classes and functions.
-
-</div>
+::::

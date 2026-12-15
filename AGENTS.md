@@ -15,9 +15,8 @@ eigenvalue helpers, the DCT / DST transforms and the capacitance solver), so
 **spectraldiffx is a library of primitives**: new code composes what is
 here, and anything genuinely new lands where the next person will find it.
 
-It is one package, `spectraldiffx/` at the repo root (flat layout, no
-`src/`). Everything under `spectraldiffx/_src/` is private; the public API is
-`spectraldiffx.__all__`, re-exported from `spectraldiffx/__init__.py` (each
+It is one package, `src/spectraldiffx/`. Everything under `src/spectraldiffx/_src/` is private; the public API is
+`spectraldiffx.__all__`, re-exported from `src/spectraldiffx/__init__.py` (each
 family's `_src/<family>/__init__.py` re-exports its modules first). Three
 independent families, each built bottom-up from its grid:
 
@@ -86,10 +85,10 @@ Before writing a helper, a transform, an eigenvalue formula or a solver,
 find out whether it exists:
 
 1. **Search the capability index.**
-   [`docs/api/capabilities.md`](docs/api/capabilities.md) lists every public
+   [`docs/capabilities.md`](docs/capabilities.md) lists every public
    spectraldiffx name, grouped as the API reference groups it, with a
    one-line summary; then the public API of gaussx. It is generated
-   (`make capabilities`) and checked in the fast tier, so it is current.
+   (`uv run poe capabilities`) and checked in the fast tier, so it is current.
 2. **Search the private helpers** in the table below: several invariants
    (real input, strict 2/3 mask, resonance check, BC dispatch) live in one
    place each.
@@ -264,10 +263,10 @@ find out whether it exists:
 ### The public API
 
 - **Export** a new public name from its `_src/<family>/__init__.py`, then
-  from `spectraldiffx/__init__.py` (import and `__all__`, kept sorted —
+  from `src/spectraldiffx/__init__.py` (import and `__all__`, kept sorted —
   ruff's `RUF022`); add a `::: spectraldiffx.<Name>` entry on its
   `docs/api/<family>/<page>.md` page (`tests/test_api_docs.py`); run
-  `make capabilities`.
+  `uv run poe capabilities`.
 - **Docstrings are numpy style** (mkdocstrings renders `docstring_style:
   numpy`; ruff's `D405`–`D414` check the section format) on every module,
   class and function, private ones included. Equations in plain text,
@@ -289,7 +288,7 @@ Read the test's docstring before changing what it checks.
 | Test | Enforces |
 |---|---|
 | `tests/test_api_docs.py` | Every name in `__all__` has a `::: spectraldiffx.<name>` entry under `docs/api/`, and every entry is a public name |
-| `tests/test_capabilities.py` | `docs/api/capabilities.md` is current; no spectraldiffx name shadows a gaussx one (except `ALLOWED_SHARED_NAMES`) |
+| `tests/test_capabilities.py` | `docs/capabilities.md` is current; no spectraldiffx name shadows a gaussx one (except `ALLOWED_SHARED_NAMES`) |
 | `tests/test_docs.py` | Every `python` fence in `README.md`, `docs/*.md` and `docs/theory/*.md` runs (mktestdocs, one namespace per page; `docs/theory/elliptic_solvers.md` is excluded as signature sketches) |
 | `tests/test_tracing.py` | `jit`, `vmap` and `grad` across `CASES`, a representative set of the public transforms, operators, filters and solvers |
 | `tests/test_float32.py` | float32 stays float32 with x64 off and matches the float64 result |
@@ -301,7 +300,7 @@ Read the test's docstring before changing what it checks.
 | `tests/test_correctness.py` | Parseval, spectral convergence, dealiasing of products, conservation in model dynamics |
 | `tests/test_plugin_skill.py` | The downstream plugin's named API exists; its worked example runs and its claims hold (slow) |
 | `tests/test_release_please_config.py` | Release tags are plain semver (`0.1.1`, no component, no `v`) |
-| ruff (`make lint`), ty (`make typecheck`) | Lint (including the numpydoc section format and sorted `__all__`) and types on `spectraldiffx/` |
+| ruff (`uv run poe lint`), ty (`uv run poe typecheck`) | Lint (including the numpydoc section format and sorted `__all__`) and types on `src/spectraldiffx/` |
 
 ## Recipes
 
@@ -336,23 +335,23 @@ Always run Python tools through `uv run` (never the system Python); `git`,
 `ls` and other non-Python commands need no `uv run`.
 
 ```bash
-make install              # uv sync --all-extras + pre-commit hooks
-make test                 # the unit tier (-n auto, no coverage)
-make test-docs            # the tests that read a README, a page or a notebook
-make test-extended        # the slow and integration tests (CI runs them after the merge)
-make test-all             # every tier
-make test-cov             # every test with coverage (reports/)
-make lint                 # ruff check .   (entire repo)
-make format-check         # ruff format --check .
-make format               # ruff format . && ruff check --fix .
-make typecheck            # ty check spectraldiffx (what CI runs)
-make capabilities         # regenerate docs/api/capabilities.md
-make docs                 # mkdocs build --strict
-make docs-serve           # local MkDocs preview
-make nb-check             # no .ipynb committed under notebooks/
+uv run poe install              # uv sync --all-groups + pre-commit hooks
+uv run poe test                 # the unit tier (-n auto, no coverage)
+uv run poe test-docs            # the tests that read a README, a page or a notebook
+uv run poe test-extended        # the slow and integration tests (CI runs them after the merge)
+uv run poe test-all             # every tier
+uv run poe test-cov             # every test with coverage (reports/)
+uv run poe lint                 # ruff check .   (entire repo)
+uv run poe format-check         # ruff format --check .
+uv run poe format               # ruff format . && ruff check --fix .
+uv run poe typecheck            # ty check src/spectraldiffx (what CI runs)
+uv run poe capabilities         # regenerate docs/capabilities.md
+uv run poe docs                 # build the whole site into public/ and check every link
+uv run poe docs-check           # validate the sources without the MyST theme
+uv run poe docs-serve           # build, then serve public/
 ```
 
-Make targets take no paths. Run one test from the repo root with
+`uv run poe` lists every task. Run one test from the repo root with
 `uv run pytest tests/test_fourier_solvers.py -k dirichlet -v`
 (`tests/conftest.py` turns x64 on). Lint and format have no dependency
 group of their own: `uv run ruff …` uses the dev extras `uv sync` installs.
@@ -392,15 +391,15 @@ The library draws no random numbers; tests use random *fields* as inputs.
 
 All of these must pass, from the repo root:
 
-1. `make test` and `make test-docs` (zero failures), plus the slow tests of what you touched.
+1. `uv run poe test` and `uv run poe test-docs` (zero failures), plus the slow tests of what you touched.
 2. `uv run ruff check .` — the **entire** repo, which includes `tests/` and
    `scripts/`. Never lint a subdirectory.
 3. `uv run ruff format --check .`
-4. `make typecheck` (`ty check spectraldiffx`, what CI runs).
-5. After changing a public API: `make capabilities`, and the `docs/api`
+4. `uv run poe typecheck` (`ty check src/spectraldiffx`, what CI runs).
+5. After changing a public API: `uv run poe capabilities`, and the `docs/api`
    entry.
-6. After changing docs, docstrings or `mkdocs.yml`: `make docs`
-   (`mkdocs build --strict`, what `docs.yml` runs on every PR).
+6. After changing docs, docstrings, `docs/myst.yml` or `mkdocs.yml`:
+   `uv run poe docs` (what `docs.yml` runs on every PR).
 7. After changing a dependency: `uv lock`, and commit `uv.lock`.
 
 ## Coding principles
@@ -475,9 +474,11 @@ operations.
 
 ## Documentation
 
-MkDocs + Material + mkdocstrings (numpy style) + mkdocs-jupyter, from
-`mkdocs.yml` (`docs_dir: docs`). `docs.yml` builds it with `--strict` on
-every PR; `pages.yml` deploys it on every push to `main`
+Two tools build one site: mystmd builds the prose (`docs/myst.yml`), and
+Zensical with mkdocstrings (numpy style) builds the API reference from
+`docs/api/` (`mkdocs.yml`), served at `/reference/`. `docs/README.md`
+explains the split. `docs.yml` builds the site and checks every link on each
+PR; `pages.yml` deploys it on every push to `main`
 (<https://jejjohnson.github.io/spectraldiffx/>).
 
 - **Pages**: guides (`docs/*_guide.md`), theory (`docs/theory/`), and the
@@ -485,17 +486,19 @@ every PR; `pages.yml` deploys it on every push to `main`
   `::: spectraldiffx.<Name>` per public name). Every `python` fence in
   `README.md`, `docs/*.md` and `docs/theory/*.md` runs in
   `tests/test_docs.py`, so make examples self-contained per page; use a
-  `text` fence for anything that is not runnable.
-- **Notebooks** live in `notebooks/` (`docs/notebooks` is a symlink to it)
-  as **jupytext percent-format `.py` files only**: `.ipynb` files are
-  gitignored and rejected by the `forbid-ipynb` pre-commit hook
-  (`make nb-check`). mkdocs-jupyter renders them **without executing**
-  (`execute: false`), so each figure is written with `fig.savefig` to
+  `text` fence for anything that is not runnable. A prose page is built only
+  once it is in the `toc` of `docs/myst.yml`.
+- **MyST syntax** in the prose: `:::{note} Title`, never `!!! note`, which
+  MyST prints as plain text. Link to an API object with
+  ``[`dct`](xref:api#spectraldiffx.dct)``.
+- **Notebooks** live in `docs/notebooks/` as **jupytext percent-format `.py`
+  files only**: `.ipynb` files are gitignored and rejected by the
+  `forbid-ipynb` pre-commit hook. `scripts/build_docs.py` converts them
+  **without executing**, so each figure is written with `fig.savefig` to
   `docs/images/<notebook>/` (committed) and shown in the next markdown cell
-  with `![…](../../images/<notebook>/<figure>.png)`. Add a new notebook to
-  the "Examples" nav in `mkdocs.yml`.
-- `make docs` must pass after any change to docstrings, `docs/` or
-  `mkdocs.yml`.
+  with `![…](../images/<notebook>/<figure>.png)`. Add a new notebook to the
+  "Examples" part of the `toc`, as `notebooks/<name>.ipynb`.
+- `uv run poe docs` must pass after any change to docstrings or `docs/`.
 
 ## Plans
 

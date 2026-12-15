@@ -10,6 +10,7 @@ from spectraldiffx._src.fourier.operators import (
     SpectralDerivative3D,
 )
 
+
 PI = jnp.pi
 TWO_PI = 2.0 * jnp.pi
 

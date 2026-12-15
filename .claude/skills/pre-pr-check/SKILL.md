@@ -11,14 +11,14 @@ honestly: what ran, what passed, what was skipped and why.
 ## Always
 
 ```bash
-uv run ruff check .                 # entire repo: spectraldiffx/, tests/, scripts/ (lint.yml)
+uv run ruff check .                 # entire repo: src/, tests/, scripts/ (lint.yml)
 uv run ruff format --check .
-make typecheck                      # ty check spectraldiffx (typecheck.yml)
-make test                           # the unit tier, as ci.yml runs it (-n auto)
-make test-docs                      # the docs tier
+uv run poe typecheck                      # ty check src/spectraldiffx (typecheck.yml)
+uv run poe test                           # the unit tier, as ci.yml runs it (-n auto)
+uv run poe test-docs                      # the docs tier
 ```
 
-ruff excludes `docs/` and `notebooks/` (`[tool.ruff] exclude`), so the
+ruff excludes `docs/` (`[tool.ruff] exclude`), so the
 notebook `.py` files are not linted; read them yourself.
 
 ## The slow tests of what you touched
@@ -27,7 +27,7 @@ PR CI skips `slow` and `integration` unless the `ci:full` label is on; `ci.yml` 
 
 ```bash
 uv run pytest tests/<file>.py -n auto
-make test-extended                  # every slow + integration test
+uv run poe test-extended                  # every slow + integration test
 ```
 
 The slow tests live in `test_solvers_dense.py` (the 72 mixed-BC pairs),
@@ -38,7 +38,7 @@ The slow tests live in `test_solvers_dense.py` (the 72 mixed-BC pairs),
 ## When the public API changed
 
 ```bash
-make capabilities
+uv run poe capabilities
 uv run pytest tests/test_capabilities.py tests/test_api_docs.py tests/test_tracing.py
 ```
 
@@ -55,15 +55,11 @@ needs a `DeprecationWarning` alias: finitevolX imports these names.
 
 ```bash
 uv run pytest tests/test_docs.py    # every python fence in README.md, docs/*.md, docs/theory/*.md
-make docs                           # mkdocs build --strict (docs.yml)
-make nb-check                       # no .ipynb under notebooks/
+uv run poe docs                           # the whole site, with a link check (docs.yml)
 ```
 
 CI does not collect doctests: run a new `Examples` section yourself
-(`uv run python -c "..."`). If `make docs` sits in a `pandoc` subprocess
-for minutes (mkdocs-jupyter asks jupytext to read every `.md` page, and
-jupytext shells out to pandoc when it is installed), rerun it with pandoc
-off the `PATH`.
+(`uv run python -c "..."`).
 
 ## Before pushing
 

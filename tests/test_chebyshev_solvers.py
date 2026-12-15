@@ -8,6 +8,7 @@ import pytest
 from spectraldiffx._src.chebyshev.grid import ChebyshevGrid1D
 from spectraldiffx._src.chebyshev.solvers import ChebyshevHelmholtzSolver1D
 
+
 # ============================================================================
 # 1D Solver tests
 # ============================================================================

@@ -14,6 +14,7 @@ from test_solvers_dense import dense_operator
 
 import spectraldiffx as sdx
 
+
 _TRANSFORMS = {
     "dct": (sdx.dct, sf.dct),
     "dst": (sdx.dst, sf.dst),

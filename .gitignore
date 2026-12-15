@@ -118,8 +118,10 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
+# built documentation
 /site
+/public
+docs/notebooks/*.ipynb
 
 # mypy
 .mypy_cache/
@@ -140,7 +142,7 @@ datasets/*
 **/multirun/*
 \wandb/
 \checkpoints/
-notebooks/*.gif
+docs/notebooks/*.gif
 *.mp4
 *.png
 !jbook/content/*.png

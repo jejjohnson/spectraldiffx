@@ -7,6 +7,7 @@ import pytest
 
 from spectraldiffx._src.chebyshev.grid import ChebyshevGrid1D, ChebyshevGrid2D
 
+
 # ============================================================================
 # ChebyshevGrid1D — Gauss-Lobatto nodes
 # ============================================================================

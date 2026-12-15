@@ -1,4 +1,4 @@
-"""The capability index (docs/api/capabilities.md) is current.
+"""The capability index (docs/capabilities.md) is current.
 
 Agents and contributors search the index before writing a helper ("Reuse
 before you write" in AGENTS.md), so a stale index sends them to
@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 
+
+pytestmark = pytest.mark.docs
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "capabilities.py"
 if not SCRIPT.is_file() or not (ROOT / "docs" / "api" / "capabilities.md").is_file():
@@ -27,11 +30,10 @@ capabilities = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(capabilities)
 
 
-@pytest.mark.docs
 def test_capability_index_is_current() -> None:
     current = capabilities.INDEX.read_text(encoding="utf-8")
     assert not capabilities.stale(current, capabilities.render()), (
-        "docs/api/capabilities.md is stale: run `make capabilities` and commit it."
+        "docs/capabilities.md is stale: run `uv run poe capabilities` and commit it."
     )
 
 

@@ -1,6 +1,6 @@
 ---
 name: add-transform
-description: Add or change a spectral transform in spectraldiffx — a DCT / DST kernel or normalisation in spectraldiffx/_src/fourier/transforms.py (registered in _DCT_IMPLS / _DST_IMPLS with its inverse and ortho scaling), its n-D wrapper behaviour, or a Chebyshev / spherical transform or coefficient-space routine — checked against scipy.fft, round trips, float32 and jit / vmap / grad. Use when asked to add, port, speed up or fix a DCT, DST, FFT-based, Chebyshev or spherical-harmonic transform.
+description: Add or change a spectral transform in spectraldiffx — a DCT / DST kernel or normalisation in src/spectraldiffx/_src/fourier/transforms.py (registered in _DCT_IMPLS / _DST_IMPLS with its inverse and ortho scaling), its n-D wrapper behaviour, or a Chebyshev / spherical transform or coefficient-space routine — checked against scipy.fft, round trips, float32 and jit / vmap / grad. Use when asked to add, port, speed up or fix a DCT, DST, FFT-based, Chebyshev or spherical-harmonic transform.
 ---
 
 # Add or change a transform
@@ -10,7 +10,7 @@ Read "3. Transforms" and "5. JAX numerics" under "The contracts" in
 
 ## 1. Make sure it does not exist yet
 
-- Search `docs/api/capabilities.md`: `dct` / `dst` / `idct` / `idst` (types
+- Search `docs/capabilities.md`: `dct` / `dst` / `idct` / `idst` (types
   I–IV, `norm=None` or `"ortho"`) and `dctn` / `dstn` / `idctn` / `idstn`
   cover every scipy DCT / DST; `FourierGrid*.transform` is the FFT;
   `ChebyshevGrid*.transform` / `ChebyshevTransform1D/2D` the Chebyshev
@@ -58,9 +58,9 @@ Read "3. Transforms" and "5. JAX numerics" under "The contracts" in
 ## 4. Export and document
 
 - A new public function: `_src/fourier/__init__.py` (or the family's
-  `__init__.py`), then `spectraldiffx/__init__.py` (import and sorted
+  `__init__.py`), then `src/spectraldiffx/__init__.py` (import and sorted
   `__all__`); `::: spectraldiffx.<name>` on `docs/api/fourier/transforms.md`
-  (or the family's page); `make capabilities`.
+  (or the family's page); `uv run poe capabilities`.
 - The definitions table in `docs/theory/spectral_transforms.md` and, for a
   user-facing change, an example in `docs/transforms_guide.md` (its
   `python` fences run in `tests/test_docs.py`).

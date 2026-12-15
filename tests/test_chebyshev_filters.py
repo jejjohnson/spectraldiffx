@@ -7,6 +7,7 @@ import jax.numpy as jnp
 from spectraldiffx._src.chebyshev.filters import ChebyshevFilter1D, ChebyshevFilter2D
 from spectraldiffx._src.chebyshev.grid import ChebyshevGrid1D, ChebyshevGrid2D
 
+
 # ============================================================================
 # 1D Filter tests
 # ============================================================================

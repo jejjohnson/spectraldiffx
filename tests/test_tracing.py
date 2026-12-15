@@ -52,8 +52,10 @@ CASES: dict[str, tuple[Callable[[], Callable], tuple[int, ...]]] = {
     "dctn": (lambda: lambda u: sdx.dctn(u, type=2, axes=[0, 1]), (6, 5)),
     "idstn": (lambda: lambda u: sdx.idstn(u, type=4, axes=[0, 1]), (6, 5)),
     "solve_helmholtz_2d-dirichlet-neumann": (
-        lambda: lambda u: sdx.solve_helmholtz_2d(
-            u, 0.9, 0.6, bc_x="dirichlet", bc_y="neumann_stag", lambda_=0.5
+        lambda: (
+            lambda u: sdx.solve_helmholtz_2d(
+                u, 0.9, 0.6, bc_x="dirichlet", bc_y="neumann_stag", lambda_=0.5
+            )
         ),
         (6, 7),
     ),
@@ -62,8 +64,10 @@ CASES: dict[str, tuple[Callable[[], Callable], tuple[int, ...]]] = {
         (6, 8),
     ),
     "solve_helmholtz_3d": (
-        lambda: lambda u: sdx.solve_helmholtz_3d(
-            u, 1.0, 0.8, 0.6, bc_x="periodic", bc_y="dirichlet", lambda_=1.0
+        lambda: (
+            lambda u: sdx.solve_helmholtz_3d(
+                u, 1.0, 0.8, 0.6, bc_x="periodic", bc_y="dirichlet", lambda_=1.0
+            )
         ),
         (4, 5, 6),
     ),
@@ -115,8 +119,10 @@ CASES: dict[str, tuple[Callable[[], Callable], tuple[int, ...]]] = {
         (8, 16),
     ),
     "SphericalVorticityInversionSolver": (
-        lambda: lambda u: jnp.real(
-            sdx.SphericalVorticityInversionSolver(_sphere2d()).solve(u)[0]
+        lambda: (
+            lambda u: jnp.real(
+                sdx.SphericalVorticityInversionSolver(_sphere2d()).solve(u)[0]
+            )
         ),
         (8, 16),
     ),

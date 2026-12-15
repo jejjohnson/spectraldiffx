@@ -5,12 +5,13 @@ mkdocstrings ``::: spectraldiffx.<name>`` directive under ``docs/api/``, so
 new public API cannot ship without a docs page.
 """
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 import pytest
 
 import spectraldiffx
+
 
 API_DOCS = Path(__file__).resolve().parents[1] / "docs" / "api"
 DIRECTIVE = re.compile(r"^:::\s*spectraldiffx\.(\w+)\s*$", re.MULTILINE)

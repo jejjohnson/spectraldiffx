@@ -27,7 +27,7 @@ description: Review a change or pull request in spectraldiffx against the repo's
    dealiasing; scipy conventions and static `type` / `norm` / `axes`;
    `(∇² − λ)ψ = f`, `_BC_DISPATCH`, the null-mode policy, `_check_finite`;
    a `CASES` entry for a new operator or solver; the `docs/api` entry and
-   `docs/api/capabilities.md`.
+   `docs/capabilities.md`.
 6. **Checklist** — the rest of `CODE_REVIEW.md` (numpy-style docstrings with
    plain-text equations and shapes, tests against closed forms / scipy /
    dense matrices with commented tolerances, tier markers), skipping what

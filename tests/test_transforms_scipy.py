@@ -14,6 +14,7 @@ import scipy.fft as sf
 
 import spectraldiffx as sdx
 
+
 SIZES = [2, 3, 5, 8, 15, 16, 17, 33, 64]
 TYPES = [1, 2, 3, 4]
 NORMS = [None, "ortho"]

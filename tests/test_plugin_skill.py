@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import importlib
 import math
-from pathlib import Path
 import re
+from pathlib import Path
 
 import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "spectraldiffx"

@@ -1,6 +1,6 @@
 ---
 name: add-spectral-filter
-description: Add a spectral filter to spectraldiffx — a method on SpectralFilter1D/2D/3D, ChebyshevFilter1D/2D or SphericalFilter1D/2D (exponential, hyperviscous, sharp cut-off, Vandeven-style), or a new filter class — as a multiplicative mask in coefficient space normalised by each axis' highest mode, with its tests, tracing case, docs and capability index. Use when asked to add, port or fix a filter, a damping / smoothing mask, or spectral viscosity in spectraldiffx/_src/*/filters.py.
+description: Add a spectral filter to spectraldiffx — a method on SpectralFilter1D/2D/3D, ChebyshevFilter1D/2D or SphericalFilter1D/2D (exponential, hyperviscous, sharp cut-off, Vandeven-style), or a new filter class — as a multiplicative mask in coefficient space normalised by each axis' highest mode, with its tests, tracing case, docs and capability index. Use when asked to add, port or fix a filter, a damping / smoothing mask, or spectral viscosity in src/spectraldiffx/_src/*/filters.py.
 ---
 
 # Add a spectral filter
@@ -52,9 +52,9 @@ Add the method to each dimension of the family, with the same signature.
 
 - A new method is documented by the class's existing
   `::: spectraldiffx.<Class>` entry; a new class goes into the family's
-  `__init__.py`, `spectraldiffx/__init__.py` (sorted `__all__`), a
+  `__init__.py`, `src/spectraldiffx/__init__.py` (sorted `__all__`), a
   `::: spectraldiffx.<Class>` entry on `docs/api/<family>/filters.md`
-  (`tests/test_api_docs.py`), and `make capabilities`.
+  (`tests/test_api_docs.py`), and `uv run poe capabilities`.
 
 ## 5. Tests
 

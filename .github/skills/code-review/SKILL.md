@@ -7,7 +7,7 @@ description: Review a change or pull request in spectraldiffx against CODE_REVIE
 
 Read "Boundaries", "Reuse before you write" and "The contracts" in
 [`AGENTS.md`](../../../AGENTS.md); for every function, class or module the
-diff adds, search [`docs/api/capabilities.md`](../../../docs/api/capabilities.md)
+diff adds, search [`docs/capabilities.md`](../../../docs/capabilities.md)
 for an existing equivalent; then apply [`CODE_REVIEW.md`](../../../CODE_REVIEW.md)
 and report in its format.
 

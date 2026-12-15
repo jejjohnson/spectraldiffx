@@ -36,6 +36,7 @@ import pytest
 from spectraldiffx import solve_helmholtz_2d, solve_helmholtz_3d
 from spectraldiffx._src.fourier.solvers import _BC_DISPATCH, _inverse_1d
 
+
 BCS = list(_BC_DISPATCH)
 _NULL_BCS = {"periodic", "neumann", "neumann_stag"}
 

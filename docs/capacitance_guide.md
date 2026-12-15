@@ -86,12 +86,13 @@ mask = np.ones((Ny, Nx), dtype=bool)
 mask[Ny // 2:, :Nx // 2] = False  # remove lower-left quadrant
 ```
 
-!!! tip "Inner boundary detection is automatic"
-    You do not need to mark boundary points explicitly.  The solver
-    automatically detects inner-boundary cells as mask-interior cells that
-    are 4-connected to at least one exterior cell.  With `base_bc="fft"` the
-    neighbourhood wraps around the periodic rectangle, so wet cells on the
-    rectangle edge whose wrapped neighbour is dry are treated as boundary.
+:::{tip} Inner boundary detection is automatic
+You do not need to mark boundary points explicitly.  The solver
+automatically detects inner-boundary cells as mask-interior cells that
+are 4-connected to at least one exterior cell.  With `base_bc="fft"` the
+neighbourhood wraps around the periodic rectangle, so wet cells on the
+rectangle edge whose wrapped neighbour is dry are treated as boundary.
+:::
 
 ---
 
@@ -117,9 +118,10 @@ rectangular BC).  The choice affects:
   null vector enters the capacitance system, so the PDE holds exactly in the
   interior for every base (earlier versions left a uniform residual here)
 
-!!! tip "When in doubt, use `base_bc=\"dst\"`"
-    For bounded physical domains where the solution is zero on the outer
-    boundary, DST is the most natural choice and often gives the smallest N_b.
+:::{tip} When in doubt, use `base_bc="dst"`
+For bounded physical domains where the solution is zero on the outer
+boundary, DST is the most natural choice and often gives the smallest N_b.
+:::
 
 ---
 
@@ -134,11 +136,12 @@ Measured at 256 x 256 with a circular mask (N_b = 520, `base_bc="fft"`,
 float64, CPU): build 1.5 s, 4 ms per solve, 3.5 MB stored.  Memory grows as
 O(N_b² + Ny·Nx) and the offline time as O(N_b · Ny·Nx · log(Ny·Nx)).
 
-!!! note "Rule of thumb: N_b ~ O(perimeter)"
-    The number of inner-boundary points scales with the perimeter of the
-    masked region, not its area.  A 64x64 circular domain has N_b ~ 200
-    (circumference ~ 2*pi*25).  A 64x64 square domain with one hole has
-    N_b equal to the hole's perimeter.
+:::{note} Rule of thumb: N_b ~ O(perimeter)
+The number of inner-boundary points scales with the perimeter of the
+masked region, not its area.  A 64x64 circular domain has N_b ~ 200
+(circumference ~ 2*pi*25).  A 64x64 square domain with one hole has
+N_b equal to the hole's perimeter.
+:::
 
 ---
 
@@ -224,25 +227,29 @@ cheap online solve is repeated.
 
 ## Limitations
 
-!!! warning "Large N_b (> ~1000): consider iterative solvers"
-    The capacitance matrix is N_b x N_b (dense) and the build needs N_b
-    spectral solves.  When N_b exceeds a few thousand, memory and offline
-    time become significant.  For very fine grids or domains with long,
-    convoluted boundaries, consider using an iterative solver (e.g.,
-    preconditioned CG in finitevolX) instead.
+:::{warning} Large N_b (> ~1000): consider iterative solvers
+The capacitance matrix is N_b x N_b (dense) and the build needs N_b
+spectral solves.  When N_b exceeds a few thousand, memory and offline
+time become significant.  For very fine grids or domains with long,
+convoluted boundaries, consider using an iterative solver (e.g.,
+preconditioned CG in finitevolX) instead.
+:::
 
-!!! warning "The capacitance matrix is dense"
-    Its LU factorisation is O(N_b^3) at build time, but it only happens
-    once.
+:::{warning} The capacitance matrix is dense
+Its LU factorisation is O(N_b^3) at build time, but it only happens
+once.
+:::
 
-!!! warning "Mask must have interior/exterior structure"
-    `build_capacitance_solver` raises a `ValueError` if the mask is all
-    `True` (no exterior cells: just use the rectangular spectral solver
-    directly), all `False` (no wet cells), or so thin that every wet cell is
-    on the inner boundary (no interior unknowns).
+:::{warning} Mask must have interior/exterior structure
+`build_capacitance_solver` raises a `ValueError` if the mask is all
+`True` (no exterior cells: just use the rectangular spectral solver
+directly), all `False` (no wet cells), or so thin that every wet cell is
+on the inner boundary (no interior unknowns).
+:::
 
-!!! note "Homogeneous BCs only"
-    The capacitance method enforces psi = 0 at all inner-boundary points.
-    For inhomogeneous Dirichlet BCs (psi = g on the boundary), you can
-    subtract a known function that satisfies the boundary data and solve
-    for the remainder.
+:::{note} Homogeneous BCs only
+The capacitance method enforces psi = 0 at all inner-boundary points.
+For inhomogeneous Dirichlet BCs (psi = g on the boundary), you can
+subtract a known function that satisfies the boundary data and solve
+for the remainder.
+:::

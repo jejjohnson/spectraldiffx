@@ -1,0 +1,106 @@
+# ---------------------------------------------------------------------------
+# mystmd builds the prose half of the documentation: the home page, the theory
+# pages, the usage guides, the research notes and the example notebooks. The
+# API reference is built separately by Zensical + mkdocstrings and mounted at
+# `/reference/`. See `docs/README.md`.
+#
+# The notebooks are jupytext `.py` files, which mystmd cannot read;
+# `scripts/build_docs.py` writes an unexecuted `.ipynb` beside each one
+# (gitignored) before this build, and the toc lists those.
+#
+# `references.api` points at a LOCAL server because mystmd only loads
+# intersphinx inventories over http(s) — a filesystem path is rejected and a
+# `file://` URL is silently ignored. `scripts/build_docs.py` serves the freshly
+# built API `site/` on this exact port, then rewrites the resulting localhost
+# URLs to the deployed `/reference/` path. Keep the port in sync with API_PORT
+# in that script.
+# ---------------------------------------------------------------------------
+version: 1
+
+project:
+  id: spectraldiffx-docs
+  title: SpectralDiffX
+  description: Pseudospectral differentiation, filtering, and PDE solvers in JAX — fully differentiable and JIT-compatible.
+  github: https://github.com/jejjohnson/spectraldiffx
+  authors:
+    - name: Juan Emmanuel Johnson
+    - name: Hugo Frezat
+  references:
+    api: http://127.0.0.1:8910/
+  exclude:
+    - README.md
+    - api/**
+  toc:
+    - file: index.md
+    - title: Getting started
+      children:
+        - file: installation.md
+          title: Installation
+        - file: quickstart.md
+          title: Quick Start
+        - file: capabilities.md
+          title: Capability index
+        - file: agents.md
+          title: Building with agents
+    - title: Theory
+      children:
+        - file: theory/overview.md
+          title: Overview
+        - file: theory/fourier.md
+          title: Fourier Pseudospectral Methods
+        - file: theory/spectral_transforms.md
+          title: Spectral Transforms
+        - file: theory/elliptic_solvers.md
+          title: Elliptic Solvers
+        - file: theory/capacitance.md
+          title: Capacitance Method
+        - file: theory/chebyshev.md
+          title: Chebyshev Pseudospectral Methods
+        - file: theory/spherical.md
+          title: Spherical Harmonic Methods
+    - title: Guides
+      children:
+        - file: transforms_guide.md
+          title: Spectral Transforms
+        - file: elliptic_solvers_guide.md
+          title: Elliptic Solvers
+        - file: capacitance_guide.md
+          title: Capacitance Solver
+    - title: Examples
+      children:
+        - file: notebooks/demo_1d.ipynb
+          title: 1D Differentiation
+        - file: notebooks/demo_2d.ipynb
+          title: 2D Differentiation
+        - file: notebooks/eigenfunction_gallery.ipynb
+          title: Eigenfunction Gallery
+        - file: notebooks/solver_comparison.ipynb
+          title: Solver Comparison
+        - file: notebooks/mixed_bc_solvers.ipynb
+          title: Mixed Boundary Conditions
+        - file: notebooks/inhomogeneous_bcs.ipynb
+          title: Inhomogeneous BCs
+        - file: notebooks/ps_vs_fd2_eigenvalues.ipynb
+          title: PS vs FD2 Eigenvalues
+        - file: notebooks/demo_elliptic_solvers.ipynb
+          title: Elliptic Solvers
+        - file: notebooks/demo_capacitance.ipynb
+          title: Capacitance
+        - file: notebooks/demo_qg.ipynb
+          title: QG Turbulence
+        - file: notebooks/pseudospectral_part2.ipynb
+          title: QG with Diffrax
+        - file: notebooks/kdv.ipynb
+          title: KdV Equation
+        - file: notebooks/navier_stokes_2d.ipynb
+          title: Navier-Stokes 2D
+        - file: notebooks/qg_model.ipynb
+          title: QG Model
+
+site:
+  template: book-theme
+  options:
+    logo_text: SpectralDiffX
+  nav:
+    - title: API reference
+      url: https://jejjohnson.github.io/spectraldiffx/reference/

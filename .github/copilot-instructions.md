@@ -8,12 +8,12 @@ checklist, the docs and notebook rules, git and PR rules).
 
 The essentials, in case you only read this file:
 
-- One package, `spectraldiffx/` (flat layout), three independent families
-  under `spectraldiffx/_src/`: `fourier/` (grids, DCT / DST transforms,
+- One package, `src/spectraldiffx/`, three independent families
+  under `src/spectraldiffx/_src/`: `fourier/` (grids, DCT / DST transforms,
   Laplacian eigenvalues, derivatives, filters, elliptic solvers, the
   capacitance solver), `chebyshev/` and `spherical/`. The public API is
   `spectraldiffx.__all__`. Search
-  [`docs/api/capabilities.md`](../docs/api/capabilities.md) before writing a
+  [`docs/capabilities.md`](../docs/capabilities.md) before writing a
   helper.
 - gaussx (upstream) owns the structured linear algebra; finitevolX
   (downstream) imports the solvers, eigenvalues and transforms by name, so
@@ -34,11 +34,11 @@ The essentials, in case you only read this file:
     even with x64 on), new
     public operators join `CASES` in `tests/test_tracing.py`.
 - Docstrings are numpy style, with plain-text (Unicode / ASCII) equations and
-  array shapes. Notebooks are jupytext `.py` files in `notebooks/` (never
+  array shapes. Notebooks are jupytext `.py` files in `docs/notebooks/` (never
   `.ipynb`).
-- Before committing, from the repo root: `make test`, `make test-docs`,
-  `uv run ruff check .`, `uv run ruff format --check .`, `make typecheck`;
-  `make capabilities` after a public API change; `make docs` after a docs
+- Before committing, from the repo root: `uv run poe test`, `uv run poe test-docs`,
+  `uv run ruff check .`, `uv run ruff format --check .`, `uv run poe typecheck`;
+  `uv run poe capabilities` after a public API change; `uv run poe docs` after a docs
   change.
 - Step-by-step recipes (add an elliptic solver or BC, a transform, a
   derivative operator, a filter, a notebook; bump gaussx; pre-PR check;

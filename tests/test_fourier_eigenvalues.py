@@ -15,6 +15,7 @@ from spectraldiffx._src.fourier.eigenvalues import (
     fft_eigenvalues,
 )
 
+
 SIZES = [4, 8, 16, 32]
 
 

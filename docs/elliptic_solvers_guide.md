@@ -73,18 +73,20 @@ Do you have a rectangular domain (no mask)?
         --> Consider iterative solvers (CG in finitevolX)
 ```
 
-!!! tip "Regular vs staggered grids"
-    On a **regular** (vertex-centred) grid, the first and last grid points sit on
-    the domain boundary.  On a **staggered** (cell-centred) grid, all grid points
-    are at cell centres — the boundary is half a grid spacing outside the first and
-    last points.  The staggered Dirichlet solver (DST-II) is critical for
-    incompressible flow solvers using the projection method, where pressure lives
-    on a cell-centred grid.
+:::{tip} Regular vs staggered grids
+On a **regular** (vertex-centred) grid, the first and last grid points sit on
+the domain boundary.  On a **staggered** (cell-centred) grid, all grid points
+are at cell centres — the boundary is half a grid spacing outside the first and
+last points.  The staggered Dirichlet solver (DST-II) is critical for
+incompressible flow solvers using the projection method, where pressure lives
+on a cell-centred grid.
+:::
 
-!!! tip "Poisson vs Helmholtz"
-    The `solve_poisson_*` functions are convenience wrappers that call
-    `solve_helmholtz_*` with `lambda_=0.0`.  If you need a nonzero lambda,
-    use the Helmholtz functions directly.
+:::{tip} Poisson vs Helmholtz
+The `solve_poisson_*` functions are convenience wrappers that call
+`solve_helmholtz_*` with `lambda_=0.0`.  If you need a nonzero lambda,
+use the Helmholtz functions directly.
+:::
 
 ---
 
@@ -246,12 +248,13 @@ Supported BC types per axis: `"periodic"`, `"dirichlet"`, `"dirichlet_stag"`,
 `"neumann"`, `"neumann_stag"`, and mixed left/right tuples like
 `("dirichlet_stag", "neumann_stag")`.
 
-!!! tip "JIT with mixed BCs"
-    BC arguments are Python objects used for dispatch, so mark them static:
+:::{tip} JIT with mixed BCs
+BC arguments are Python objects used for dispatch, so mark them static:
 
-    ```python
-    solve_jit = jax.jit(solve_helmholtz_3d, static_argnames=("bc_x", "bc_y", "bc_z"))
-    ```
+```python
+solve_jit = jax.jit(solve_helmholtz_3d, static_argnames=("bc_x", "bc_y", "bc_z"))
+```
+:::
 
 ### Inhomogeneous Boundary Conditions
 
@@ -304,10 +307,11 @@ psi_3d = solve_helmholtz_3d(
 )
 ```
 
-!!! warning "FD2 eigenvalues only"
-    Inhomogeneous BC support exploits the finite-difference stencil structure,
-    so it only works with FD2 eigenvalues (the default `approximation="fd2"`).
-    It does not work with `approximation="spectral"`.
+:::{warning} FD2 eigenvalues only
+Inhomogeneous BC support exploits the finite-difference stencil structure,
+so it only works with FD2 eigenvalues (the default `approximation="fd2"`).
+It does not work with `approximation="spectral"`.
+:::
 
 For advanced usage, the Layer 0 helpers `modify_rhs_1d`, `modify_rhs_2d`, and
 `modify_rhs_3d` let you apply the RHS modification manually before calling
@@ -403,23 +407,24 @@ solver = SpectralHelmholtzSolver2D(grid=grid)
 psi = solver.solve(rhs, alpha=0.0, zero_mean=True)
 ```
 
-!!! note "FD2 vs spectral eigenvalues"
-    All Layer 0 functions accept `approximation="fd2"` (default) or
-    `approximation="spectral"`:
+:::{note} FD2 vs spectral eigenvalues
+All Layer 0 functions accept `approximation="fd2"` (default) or
+`approximation="spectral"`:
 
-    - **`"fd2"`**: Discrete finite-difference eigenvalues — exact inverse of the 5-point stencil. $O(h^2)$ convergence.
-    - **`"spectral"`**: Continuous Laplacian eigenvalues — spectral accuracy for smooth solutions.
+- **`"fd2"`**: Discrete finite-difference eigenvalues — exact inverse of the 5-point stencil. $O(h^2)$ convergence.
+- **`"spectral"`**: Continuous Laplacian eigenvalues — spectral accuracy for smooth solutions.
 
-    ```python
-    # FD2 (default) — correct for finite-difference codes
-    psi = solve_helmholtz_dst(rhs, dx, dy)
+```python
+# FD2 (default) — correct for finite-difference codes
+psi = solve_helmholtz_dst(rhs, dx, dy)
 
-    # Spectral — best for smooth solutions
-    psi = solve_helmholtz_dst(rhs, dx, dy, approximation="spectral")
-    ```
+# Spectral — best for smooth solutions
+psi = solve_helmholtz_dst(rhs, dx, dy, approximation="spectral")
+```
 
-    The Layer 1 classes (`SpectralHelmholtzSolver2D`) always use
-    continuous Fourier wavenumbers (`-k^2`), equivalent to `"spectral"`.
+The Layer 1 classes (`SpectralHelmholtzSolver2D`) always use
+continuous Fourier wavenumbers (`-k^2`), equivalent to `"spectral"`.
+:::
 
 ---
 
@@ -492,10 +497,11 @@ psi_batch = solve_batch(rhs_batch)  # [10, 64, 64]
 | `solve_helmholtz_dct2_1d` | Neumann | Staggered |
 | `solve_helmholtz_fft_1d` | Periodic | Either |
 
-!!! note "Naming convention"
-    The original names (`solve_helmholtz_dst`, `solve_helmholtz_dct`) are preserved
-    as backwards-compatible aliases for `solve_helmholtz_dst1` (Dirichlet, regular)
-    and `solve_helmholtz_dct2` (Neumann, staggered) respectively.
+:::{note} Naming convention
+The original names (`solve_helmholtz_dst`, `solve_helmholtz_dct`) are preserved
+as backwards-compatible aliases for `solve_helmholtz_dst1` (Dirichlet, regular)
+and `solve_helmholtz_dct2` (Neumann, staggered) respectively.
+:::
 
 ![Poisson solve with a Gaussian bump RHS using three boundary condition types. Dirichlet enforces psi=0 at edges, Neumann allows nonzero psi at edges, and periodic wraps around.](images/demo_elliptic_solvers/poisson_comparison_three_bcs.png)
 
@@ -503,28 +509,32 @@ psi_batch = solve_batch(rhs_batch)  # [10, 64, 64]
 
 ## Common Pitfalls
 
-!!! warning "lambda must be >= 0 for DST well-posedness"
-    The DST solver eigenvalues are all strictly negative.  The denominator
-    `eigenvalue - lambda` is always nonzero when `lambda >= 0`, ensuring a
-    unique solution.  Negative lambda could push a denominator toward zero,
-    causing numerical instability.
+:::{warning} lambda must be >= 0 for DST well-posedness
+The DST solver eigenvalues are all strictly negative.  The denominator
+`eigenvalue - lambda` is always nonzero when `lambda >= 0`, ensuring a
+unique solution.  Negative lambda could push a denominator toward zero,
+causing numerical instability.
+:::
 
-!!! warning "Zero-mean gauge for Poisson with Neumann/Periodic BCs"
-    When `lambda = 0`, the Neumann and periodic Laplacians have a null mode
-    (constant function).  The Poisson equation only has a solution if the
-    source term `f` has zero mean.  The solvers handle this by setting the
-    (0,0) spectral coefficient to zero, which implicitly enforces zero-mean
-    on the solution.  If your `f` does not have zero mean, the solver still
-    runs but the solution may not satisfy the PDE at the mean level.
+:::{warning} Zero-mean gauge for Poisson with Neumann/Periodic BCs
+When `lambda = 0`, the Neumann and periodic Laplacians have a null mode
+(constant function).  The Poisson equation only has a solution if the
+source term `f` has zero mean.  The solvers handle this by setting the
+(0,0) spectral coefficient to zero, which implicitly enforces zero-mean
+on the solution.  If your `f` does not have zero mean, the solver still
+runs but the solution may not satisfy the PDE at the mean level.
+:::
 
-!!! warning "Interior grid vs full grid"
-    The DST solver (`solve_helmholtz_dst`) expects the right-hand side at
-    **interior** grid points only.  Boundary values (psi = 0) are implicit.
-    Do not include boundary rows/columns in the input array.
+:::{warning} Interior grid vs full grid
+The DST solver (`solve_helmholtz_dst`) expects the right-hand side at
+**interior** grid points only.  Boundary values (psi = 0) are implicit.
+Do not include boundary rows/columns in the input array.
+:::
 
-!!! warning "Layer 1 API differences"
-    The Dirichlet and Neumann module classes use `__call__` (callable), while
-    the periodic `SpectralHelmholtzSolver2D` uses a `.solve()` method.  The
-    periodic solvers also take `alpha` (not `lambda_`) as the Helmholtz
-    parameter, and the sign convention is `(nabla^2 - alpha)` with
-    `phi_hat = -f_hat / (k^2 + alpha)`.
+:::{warning} Layer 1 API differences
+The Dirichlet and Neumann module classes use `__call__` (callable), while
+the periodic `SpectralHelmholtzSolver2D` uses a `.solve()` method.  The
+periodic solvers also take `alpha` (not `lambda_`) as the Helmholtz
+parameter, and the sign convention is `(nabla^2 - alpha)` with
+`phi_hat = -f_hat / (k^2 + alpha)`.
+:::

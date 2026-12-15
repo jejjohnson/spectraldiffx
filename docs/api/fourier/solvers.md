@@ -1,7 +1,7 @@
 # Spectral Elliptic Solvers
 
 Helmholtz, Poisson, and Laplace solvers for rectangular domains.
-See the [theory page](../../theory/elliptic_solvers.md) for the mathematical background.
+See the [theory page](../../elliptic-solvers/) for the mathematical background.
 
 ## Layer 0 — Pure Functions
 

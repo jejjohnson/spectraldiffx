@@ -21,4 +21,4 @@
 
 "source":
   - changed-files:
-      - any-glob-to-any-file: "spectraldiffx/**"
+      - any-glob-to-any-file: "src/**"

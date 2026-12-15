@@ -22,11 +22,12 @@ where $\nabla^2 = \partial^2/\partial x^2 + \partial^2/\partial y^2$ is the Lapl
 | **Laplace** | $\lambda = 0$, $f = 0$ | $\nabla^2 \psi = 0$ |
 | **Screened Poisson** | $\lambda > 0$ | $(\nabla^2 - \lambda)\,\psi = f$ |
 
-!!! tip "Physical applications"
-    - **Streamfunction from vorticity:** $\nabla^2 \psi = \omega$ (Poisson)
-    - **Pressure correction:** $\nabla^2 p = \nabla \cdot \mathbf{u}^*$ in projection methods
-    - **QG potential vorticity inversion:** $(\nabla^2 - F)\,\psi = q$
-    - **Shallow water models:** Helmholtz problems arise after implicit treatment of gravity waves
+:::{tip} Physical applications
+- **Streamfunction from vorticity:** $\nabla^2 \psi = \omega$ (Poisson)
+- **Pressure correction:** $\nabla^2 p = \nabla \cdot \mathbf{u}^*$ in projection methods
+- **QG potential vorticity inversion:** $(\nabla^2 - F)\,\psi = q$
+- **Shallow water models:** Helmholtz problems arise after implicit treatment of gravity waves
+:::
 
 ### The Discrete 5-Point Laplacian
 
@@ -59,11 +60,12 @@ where $\mathcal{T}$ is one of:
 | Neumann ($\partial\psi/\partial n = 0$) | Staggered (cell) | DCT-II |
 | Periodic | Either | FFT |
 
-!!! note "Why this works"
-    The spectral transform $\mathcal{T}$ diagonalises the discrete Laplacian $L_h$, meaning
-    $\mathcal{T} \, L_h \, \mathcal{T}^{-1} = \text{diag}(\lambda_0, \lambda_1, \ldots)$.
-    The PDE $L_h \psi = f$ becomes $\hat{\psi}_k = \hat{f}_k / \lambda_k$ in spectral space --
-    a pointwise division instead of a matrix solve.
+:::{note} Why this works
+The spectral transform $\mathcal{T}$ diagonalises the discrete Laplacian $L_h$, meaning
+$\mathcal{T} \, L_h \, \mathcal{T}^{-1} = \text{diag}(\lambda_0, \lambda_1, \ldots)$.
+The PDE $L_h \psi = f$ becomes $\hat{\psi}_k = \hat{f}_k / \lambda_k$ in spectral space --
+a pointwise division instead of a matrix solve.
+:::
 
 **Complexity:** $O(N_y N_x \log(N_y N_x))$, dominated by the two transforms. The spectral division is $O(N_y N_x)$.
 
@@ -188,11 +190,12 @@ The $k = 0$ eigenvalue is exactly zero: $\lambda_0^{\text{DCT}} = 0$. This corre
 - **Poisson** ($\lambda = 0$): $\Lambda_{0,0} = 0$, so the system is **singular**. The fix is the **zero-mean gauge**: set $\hat{\psi}_{0,0} = 0$, which enforces $\overline{\psi} = 0$.
 - **Helmholtz** ($\lambda \neq 0$): $\Lambda_{0,0} = -\lambda \neq 0$, so the system is non-singular -- no special treatment needed.
 
-!!! warning "Compatibility condition"
-    For the Neumann Poisson equation ($\lambda = 0$), the source term $f$ must satisfy
-    $\sum_{j,i} f_{j,i} = 0$ (discrete compatibility condition). If this is violated, the
-    zero-mean gauge still produces a solution, but it is the least-squares best fit rather
-    than an exact solution.
+:::{warning} Compatibility condition
+For the Neumann Poisson equation ($\lambda = 0$), the source term $f$ must satisfy
+$\sum_{j,i} f_{j,i} = 0$ (discrete compatibility condition). If this is violated, the
+zero-mean gauge still produces a solution, but it is the least-squares best fit rather
+than an exact solution.
+:::
 
 ### API
 
@@ -228,7 +231,7 @@ $$\lambda_k^{\text{DCT-I}} = -\frac{4}{\Delta x^2}\,\sin^2\!\left(\frac{\pi k}{2
 
 ### Null Mode
 
-$\lambda_0 = 0$, handled by setting $\hat{\psi}_{0,0} = 0$. Unlike DCT-II this imposes the **trapezoid** mean $w \cdot \psi = 0$ with $w = (\tfrac12, 1, \ldots, 1, \tfrac12)$ per axis, not the plain mean; see [§6](#6-null-mode-handling-zero-mean-gauge).
+$\lambda_0 = 0$, handled by setting $\hat{\psi}_{0,0} = 0$. Unlike DCT-II this imposes the **trapezoid** mean $w \cdot \psi = 0$ with $w = (\tfrac12, 1, \ldots, 1, \tfrac12)$ per axis, not the plain mean; see [§6](#id-6-null-mode-handling-zero-mean-gauge).
 
 ### API
 
@@ -347,10 +350,11 @@ psi_hat = jnp.where(is_null, 0.0, psi_hat)     # zero the null mode
 
 This avoids Python-level `if` statements, keeping the computation traceable by JAX.
 
-!!! info "Why not just clip the denominator?"
-    A common alternative is `denom = jnp.maximum(denom, eps)`. This avoids division by zero
-    but introduces an $O(1/\varepsilon)$ error in the null mode. The `jnp.where` approach is
-    exact and has no tunable parameter.
+:::{note} Why not just clip the denominator?
+A common alternative is `denom = jnp.maximum(denom, eps)`. This avoids division by zero
+but introduces an $O(1/\varepsilon)$ error in the null mode. The `jnp.where` approach is
+exact and has no tunable parameter.
+:::
 
 ---
 
@@ -438,10 +442,11 @@ All five BC types (periodic, Dirichlet regular, Dirichlet staggered, Neumann reg
 | Neumann | Staggered | DCT-II | Yes ($k=0$) | `solve_helmholtz_dct` | `NeumannHelmholtzSolver2D` |
 | Periodic | Either | FFT | Yes ($k=0$) | `solve_helmholtz_fft` | `SpectralHelmholtzSolver2D` |
 
-!!! tip "Backwards-compatible aliases"
-    The original names are preserved as aliases:
-    `solve_helmholtz_dst` = `solve_helmholtz_dst1` (Dirichlet, regular) and
-    `solve_helmholtz_dct` = `solve_helmholtz_dct2` (Neumann, staggered).
+:::{tip} Backwards-compatible aliases
+The original names are preserved as aliases:
+`solve_helmholtz_dst` = `solve_helmholtz_dst1` (Dirichlet, regular) and
+`solve_helmholtz_dct` = `solve_helmholtz_dct2` (Neumann, staggered).
+:::
 
 ![Poisson solve with a Gaussian bump RHS using three boundary condition types. Dirichlet enforces psi=0 at edges, Neumann allows nonzero psi at edges, and periodic wraps around.](../images/demo_elliptic_solvers/poisson_comparison_three_bcs.png)
 
