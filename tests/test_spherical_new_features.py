@@ -11,6 +11,7 @@ Covers:
 from __future__ import annotations
 
 import jax.numpy as jnp
+import pytest
 
 from spectraldiffx import (
     SphericalDerivative2D,
@@ -25,6 +26,7 @@ from spectraldiffx import (
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_biharmonic_cos_theta():
     """For u = cos θ (l = 1), ∇⁴ u = (2/R²)² u = 4/R⁴ · cos θ."""
     grid = SphericalGrid2D.from_N_L(Nx=64, Ny=32)
@@ -49,6 +51,7 @@ def test_iterated_laplacian_n3_cos_theta():
     assert jnp.allclose(it3, expected, atol=5e-5)
 
 
+@pytest.mark.slow
 def test_iterated_laplacian_rejects_nonpositive_n():
     import pytest
 
@@ -139,6 +142,7 @@ def test_divergence_inversion_zonal():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_helmholtz_decomposition_pure_rotation():
     """For V = ẑ × ∇(cos θ): V_rot = V, V_div = 0."""
     grid = SphericalGrid2D.from_N_L(Nx=64, Ny=32)

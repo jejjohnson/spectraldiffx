@@ -168,3 +168,5 @@ notebooks/*.gif
 
 # Plans and scratch design notes (AGENTS.md, "Plans")
 .plans/
+ci-reports/
+.jax-cache/

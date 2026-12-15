@@ -23,8 +23,8 @@ GREEN  := \033[32m
 RED    := \033[31m
 RESET  := \033[0m
 
-.PHONY: help install sync lint format format-check typecheck precommit test test-fast test-slow test-cov \
-        docs docs-serve capabilities
+.PHONY: test test-docs test-extended test-all help install sync lint format format-check typecheck precommit test-cov \
+ docs docs-serve capabilities
 
 help:	## Display this help
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make $(BLUE)<target>$(RESET)\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  $(BLUE)%-18s$(RESET) %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
@@ -58,14 +58,25 @@ precommit: ## Run every pre-commit hook on all files
 	uv run pre-commit run --all-files
 
 ##@ Testing
-test: ## Run the whole test suite in parallel
-	uv run pytest $(TESTS) -n auto
+test: ## 🧪 Run the unit tier: unmarked tests, no coverage
+	@printf "$(YELLOW)>>> Running the unit tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run unit
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
-test-fast: ## Run the fast tests only (what PR CI runs)
-	uv run pytest $(TESTS) -n auto -m "not slow and not integration"
+test-docs: ## 📚 Run the tests that read a README, a page or a notebook
+	@printf "$(YELLOW)>>> Running the docs tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run docs
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
-test-slow: ## Run only the slow and integration tests
-	uv run pytest $(TESTS) -n auto -m "slow or integration"
+test-extended: ## 🐢 Run the slow and integration tests (CI runs them after the merge)
+	@printf "$(YELLOW)>>> Running the extended tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run extended
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-all: ## 🧪 Run every tier, validation included
+	@printf "$(YELLOW)>>> Running every test...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run all
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
 test-cov: ## Run the test suite with coverage (report in reports/)
 	uv run pytest $(TESTS) -n auto --cov --cov-report=term --cov-report=xml

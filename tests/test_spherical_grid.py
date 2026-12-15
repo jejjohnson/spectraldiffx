@@ -22,6 +22,7 @@ def test_spherical_grid_1d_node_count():
     assert g.x.shape == (N,)
 
 
+@pytest.mark.slow
 def test_spherical_grid_1d_nodes_in_range():
     """GL nodes (cos(theta)) must lie strictly in (-1, 1)."""
     g = SphericalGrid1D.from_N_L(20, np.pi)

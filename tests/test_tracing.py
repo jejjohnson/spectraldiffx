@@ -162,6 +162,7 @@ def test_jit(name):
     assert _close(jax.jit(lambda v: f(v))(u), f(u))
 
 
+@pytest.mark.slow
 def test_vmap(case):
     f, u, rng = case
     batch = jnp.stack([u, 2.0 * u, jnp.asarray(rng.standard_normal(u.shape))])
@@ -169,6 +170,7 @@ def test_vmap(case):
     assert _close(jax.vmap(f)(batch), expected)
 
 
+@pytest.mark.slow
 def test_grad_matches_finite_difference(case):
     f, u, rng = case
 

@@ -5,6 +5,7 @@ Tests for SphericalDerivative1D and SphericalDerivative2D.
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 
 from spectraldiffx._src.spherical.grid import SphericalGrid1D, SphericalGrid2D
 from spectraldiffx._src.spherical.operators import (
@@ -17,6 +18,7 @@ from spectraldiffx._src.spherical.operators import (
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_spherical_deriv1d_transform_roundtrip():
     """to_spectral then from_spectral should recover the original field."""
     g = SphericalGrid1D.from_N_L(16, np.pi)

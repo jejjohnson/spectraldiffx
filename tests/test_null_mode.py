@@ -27,6 +27,7 @@ def _sphere():
 # --- A. spherical Helmholtz keeps the mean for alpha > 0 ---------------------
 
 
+@pytest.mark.slow
 def test_spherical_helmholtz_default_keeps_mean():
     grid, theta, phi = _sphere()
     deriv = sdx.SphericalDerivative2D(grid)

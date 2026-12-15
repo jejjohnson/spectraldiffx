@@ -58,6 +58,7 @@ def test_orthonormal_on_gauss_rule(n_lat):
     assert _gram_error(table, np.asarray(grid.weights_y)) < 1e-11
 
 
+@pytest.mark.slow
 def test_matches_sph_harm_y_at_high_degree():
     # P̃ₗᵐ(cos θ) = √(2π) · Yₗᵐ(θ, φ = 0) for scipy's orthonormal complex Yₗᵐ,
     # both with the Condon–Shortley phase. (l, m) = (200, 150) is far past

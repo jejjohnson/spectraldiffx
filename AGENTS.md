@@ -337,9 +337,10 @@ Always run Python tools through `uv run` (never the system Python); `git`,
 
 ```bash
 make install              # uv sync --all-extras + pre-commit hooks
-make test-fast            # the fast tier, what PR CI runs (-n auto)
-make test-slow            # the slow + integration tiers
-make test                 # every test, in parallel
+make test                 # the unit tier (-n auto, no coverage)
+make test-docs            # the tests that read a README, a page or a notebook
+make test-extended        # the slow and integration tests (CI runs them after the merge)
+make test-all             # every tier
 make test-cov             # every test with coverage (reports/)
 make lint                 # ruff check .   (entire repo)
 make format-check         # ruff format --check .
@@ -358,22 +359,22 @@ group of their own: `uv run ruff …` uses the dev extras `uv sync` installs.
 
 ### Test tiers
 
-- **Unmarked (fast):** unit tests, each well under a few seconds.
-- **`@pytest.mark.slow`:** individually expensive tests (over ~3 s); for a
-  parametrised sweep, mark only the expensive cases
-  (`pytest.param(..., marks=pytest.mark.slow)`, as `test_solvers_dense.py`
-  does).
-- **`@pytest.mark.integration`:** end-to-end workflows (registered; no test
-  uses it yet).
+The tiers, their names and the workflows are the same in every repository of the stack; the rules are in geostack's [testing strategy](https://github.com/jejjohnson/geostack/blob/main/docs/design/testing_strategy.md).
 
-PR CI (`ci.yml`) runs `pytest tests -n auto -m "not slow and not
-integration"` with coverage (`fail_under = 50`) on Ubuntu and macOS,
-Python 3.12 and 3.13. `tests-extended.yml` runs the slow and integration
-tiers nightly and on demand (`gh workflow run tests-extended.yml`, `-f
-suite=full` for everything); run the slow tests of what you touched
-locally (`uv run pytest -m slow tests/<file>`). `filterwarnings = error`
-turns any warning into a failure (JAX deprecation notices stay visible);
-`xfail_strict = true`.
+- **Unmarked (unit):** offline, deterministic, at most 5 s. The job summary lists every test over that, and CI fails one that takes over 10 s in a file the pull request changes. The margin is for slow runners and for compilation, which the first test to need a function pays for.
+- **`@pytest.mark.docs`:** reads a README, a docs page, a notebook or a skill card. A docs-only pull request runs only these, so CI fails an unmarked test that opens such a file.
+- **`@pytest.mark.slow`:** correct but over 5 s. Make it smaller first; for a parametrised sweep, mark only the expensive cases (`pytest.param(..., marks=pytest.mark.slow)`, as `test_solvers_dense.py` does).
+- **`@pytest.mark.integration`:** an end-to-end workflow, or several stack libraries together (registered; no test uses it yet).
+- **`@pytest.mark.validation`:** compares with a reference outside the repository: published numbers, data, another implementation (registered; no test uses it yet).
+
+| Event | Tiers |
+|---|---|
+| Pull request | unit and docs, by what changed |
+| Pull request with the `ci:full` label | slow and integration too |
+| Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
+| Weekly (`full-tests.yml`) | all, on the lowest and the newest Python |
+
+Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`. A failure on main files an issue labelled `ci-failure`, and the next run that passes the same tests closes it. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here. Run the slow tests of what you touched locally (`uv run pytest -m slow tests/<file>`). `filterwarnings = error` turns any warning into a failure (JAX deprecation notices stay visible); `xfail_strict = true`.
 
 ### Tests that assert on random draws
 
@@ -391,7 +392,7 @@ The library draws no random numbers; tests use random *fields* as inputs.
 
 All of these must pass, from the repo root:
 
-1. `make test-fast` (zero failures), plus the slow tests of what you touched.
+1. `make test` and `make test-docs` (zero failures), plus the slow tests of what you touched.
 2. `uv run ruff check .` — the **entire** repo, which includes `tests/` and
    `scripts/`. Never lint a subdirectory.
 3. `uv run ruff format --check .`
