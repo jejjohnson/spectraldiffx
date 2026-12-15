@@ -36,7 +36,7 @@ The essentials, in case you only read this file:
 - Docstrings are numpy style, with plain-text (Unicode / ASCII) equations and
   array shapes. Notebooks are jupytext `.py` files in `notebooks/` (never
   `.ipynb`).
-- Before committing, from the repo root: `make test-fast`,
+- Before committing, from the repo root: `make test`, `make test-docs`,
   `uv run ruff check .`, `uv run ruff format --check .`, `make typecheck`;
   `make capabilities` after a public API change; `make docs` after a docs
   change.

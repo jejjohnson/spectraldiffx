@@ -14,7 +14,8 @@ honestly: what ran, what passed, what was skipped and why.
 uv run ruff check .                 # entire repo: spectraldiffx/, tests/, scripts/ (lint.yml)
 uv run ruff format --check .
 make typecheck                      # ty check spectraldiffx (typecheck.yml)
-make test-fast                      # pytest tests -n auto -m "not slow and not integration" (ci.yml)
+make test                           # the unit tier, as ci.yml runs it (-n auto)
+make test-docs                      # the docs tier
 ```
 
 ruff excludes `docs/` and `notebooks/` (`[tool.ruff] exclude`), so the
@@ -22,14 +23,11 @@ notebook `.py` files are not linted; read them yourself.
 
 ## The slow tests of what you touched
 
-PR CI skips `slow` and `integration`; `tests-extended.yml` runs them
-nightly. Run them for the files you changed so the nightly run is not the
-first to see them (a plain path selects every tier, since `pyproject.toml`
-sets no default `-m`):
+PR CI skips `slow` and `integration` unless the `ci:full` label is on; `ci.yml` runs them after the merge. Run them for the files you changed so the merge is not the first to see them (a plain path selects every tier, since `pyproject.toml` sets no default `-m`):
 
 ```bash
 uv run pytest tests/<file>.py -n auto
-make test-slow                      # every slow + integration test
+make test-extended                  # every slow + integration test
 ```
 
 The slow tests live in `test_solvers_dense.py` (the 72 mixed-BC pairs),

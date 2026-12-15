@@ -45,7 +45,7 @@ uv run pytest tests/test_fourier_capacitance.py tests/test_chebyshev_solvers.py 
   tests/test_chebyshev_extensions.py tests/test_chebyshev_new_features.py \
   tests/test_tracing.py tests/test_float32.py \
   tests/test_capabilities.py -n auto
-make test-fast
+make test
 ```
 
 - `filterwarnings = error` turns a new gaussx warning into a failure:
