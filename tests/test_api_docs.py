@@ -5,9 +5,10 @@ mkdocstrings ``::: spectraldiffx.<name>`` directive under ``docs/api/``, so
 new public API cannot ship without a docs page.
 """
 
-import pytest
 from pathlib import Path
 import re
+
+import pytest
 
 import spectraldiffx
 

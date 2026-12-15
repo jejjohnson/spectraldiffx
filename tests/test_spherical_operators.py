@@ -2,10 +2,10 @@
 Tests for SphericalDerivative1D and SphericalDerivative2D.
 """
 
-import pytest
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 
 from spectraldiffx._src.spherical.grid import SphericalGrid1D, SphericalGrid2D
 from spectraldiffx._src.spherical.operators import (

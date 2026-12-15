@@ -10,8 +10,8 @@ Covers:
 
 from __future__ import annotations
 
-import pytest
 import jax.numpy as jnp
+import pytest
 
 from spectraldiffx import (
     SphericalDerivative2D,
