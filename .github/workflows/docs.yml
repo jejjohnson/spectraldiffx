@@ -1,32 +1,58 @@
-name: Docs Build
+name: Docs
 
-# Builds the site with --strict on every PR, so broken references, bad
-# docstrings or missing pages fail before merge. pages.yml deploys on main.
+# The scope job decides whether a pull request needs the site built: it does
+# when docs or source changed and no pull request stacked on it runs instead.
+# To build any branch:
+#   gh workflow run docs.yml --ref <branch>
 on:
+  push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  docs-build:
-    name: Docs Build (strict)
+  scope:
+    uses: ./.github/workflows/stack-top.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  build:
+    needs: scope
+    if: needs.scope.outputs.docs-build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
         with:
-          fetch-depth: 0  # mkdocs-git-authors-plugin reads the history
+          python-version: "3.12"
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
+          node-version: "22"
 
-      - name: Set up Python
-        run: uv python install 3.12
+      - name: Install mystmd
+        run: npm install -g mystmd
 
-      - name: Install dependencies
-        run: uv sync --extra docs
+      - name: Install docs dependencies
+        run: uv sync --group docs
 
-      - name: Build docs
-        run: uv run mkdocs build --strict
+      # Builds both halves, assembles them into public/, repairs the
+      # cross-generator references, and fails if any internal link — in either
+      # half, or crossing between them — does not resolve.
+      - name: Build and verify the documentation site
+        run: uv run python scripts/build_docs.py
+
+      - name: Upload site
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: public/

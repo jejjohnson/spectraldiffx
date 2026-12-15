@@ -64,13 +64,14 @@ import equinox as eqx
 import jax
 import jax.numpy as jnp
 import jax.random as jrandom
+import matplotlib.pyplot as plt
+import xarray as xr
 from jaxtyping import Array, Float
 from loguru import logger
-import matplotlib.pyplot as plt
 from tqdm import tqdm
-import xarray as xr
 
 from spectraldiffx import FourierGrid2D, SpectralDerivative2D, SpectralHelmholtzSolver2D
+
 
 # JAX configuration
 jax.config.update("jax_enable_x64", True)

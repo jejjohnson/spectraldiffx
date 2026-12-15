@@ -30,6 +30,7 @@ from spectraldiffx._src.fourier.solvers import (
     solve_helmholtz_fft_1d,
 )
 
+
 SIZES = [4, 8, 16, 32]
 
 

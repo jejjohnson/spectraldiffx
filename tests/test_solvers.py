@@ -8,6 +8,7 @@ from spectraldiffx._src.fourier.solvers import (
     SpectralHelmholtzSolver3D,
 )
 
+
 # --- Fixtures ---
 
 

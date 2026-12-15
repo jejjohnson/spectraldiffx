@@ -37,6 +37,7 @@ from spectraldiffx import (
     clenshaw_curtis_weights,
 )
 
+
 NODE_TYPES = ["gauss-lobatto", "gauss"]
 
 

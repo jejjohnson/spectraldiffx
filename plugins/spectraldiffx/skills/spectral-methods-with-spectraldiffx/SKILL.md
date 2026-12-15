@@ -15,7 +15,7 @@ divide-by-`k²` solve, look it up:
 
 1. **The capability index** lists every public name with a one-line
    summary, grouped like the API reference, plus gaussx:
-   <https://jejjohnson.github.io/spectraldiffx/api/capabilities/>. Or list
+   <https://jejjohnson.github.io/spectraldiffx/capabilities/>. Or list
    the installed version:
 
    ```python

@@ -7,12 +7,12 @@ specific to Claude Code.
 
 ## Claude Code specifics
 
-- **Reuse first.** Search `docs/api/capabilities.md` (every public
+- **Reuse first.** Search `docs/capabilities.md` (every public
   spectraldiffx name, plus gaussx) before writing a helper, a transform, an
   eigenvalue formula or a solver; the "Reuse before you write" table in
   `AGENTS.md` maps the usual hand-rolled code to what already exists.
 - **Run Python through `uv run`**, and run tests from the repo root
-  (`tests/conftest.py` turns x64 on). Make targets take no paths; select
+  (`tests/conftest.py` turns x64 on). The `poe` tasks run whole tiers; select
   tests with `uv run pytest tests/<file> -k <expr>`.
 - **Skills** in `.claude/skills/` load on their own when a task matches
   their description (or run them as `/<name>`):
@@ -24,7 +24,7 @@ specific to Claude Code.
   `spectraldiffx-review`; run them on any diff that adds code, before
   committing:
   - `reuse-reviewer`: does the diff re-implement something in
-    `docs/api/capabilities.md` (spectraldiffx, gaussx) or a shared private
+    `docs/capabilities.md` (spectraldiffx, gaussx) or a shared private
     helper?
   - `spectral-numerics-reviewer`: BC ↔ transform ↔ eigenvalue pairing,
     normalisation, wavenumber scale and axis order, dealiasing, Nyquist,

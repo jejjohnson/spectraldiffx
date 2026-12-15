@@ -45,13 +45,13 @@ We use <a href="https://docs.astral.sh/uv/">uv</a> for dependency management:
 ```bash
 git clone https://github.com/jejjohnson/spectraldiffx.git
 cd spectraldiffx
-uv sync --group dev
+uv sync
 ```
 
-To install with all optional dependencies (tests, docs, experiments, examples):
+To add the linter, the type checker, the docs tools and what the notebooks import:
 
 ```bash
-uv sync --all-extras
+uv sync --all-groups
 ```
 
 > **Note:** Requires Python ≥ 3.12, < 3.14.

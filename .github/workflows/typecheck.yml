@@ -2,9 +2,8 @@ name: Type Check
 
 on:
   push:
-    branches: [main, master]
-  # Any base branch, so stacked PRs are checked too.
-  pull_request:
+    branches: [main]
+  pull_request: # every base, so each layer of a stack gets the fast gates
 
 permissions:
   contents: read
@@ -17,7 +16,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
-      - name: Install dependencies
-        run: uv sync --extra dev
+      - name: Install typecheck dependencies
+        run: uv sync --group typecheck
       - name: Run ty check
-        run: uv run ty check spectraldiffx
+        run: uv run --group typecheck ty check src/spectraldiffx

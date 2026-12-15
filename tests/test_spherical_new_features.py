@@ -21,6 +21,7 @@ from spectraldiffx import (
     SphericalVorticityInversionSolver,
 )
 
+
 # ---------------------------------------------------------------------------
 # Iterated Laplacian / biharmonic
 # ---------------------------------------------------------------------------

@@ -38,16 +38,17 @@ $$k_n = \frac{2\pi n}{L}, \quad n = 0, 1, \ldots, \frac{N}{2}-1, -\frac{N}{2}, \
 
 The **Nyquist wavenumber** $k_{N/2} = \pi N / L$ is the highest wavenumber that can be resolved on a grid of $N$ points.
 
-!!! note "FFT output ordering"
-    The mathematical index range $k = -N/2+1, \ldots, N/2$ (centered at zero) differs from
-    the **FFT output ordering** used by `numpy` and `jax.numpy`, which places positive frequencies
-    first:
+:::{note} FFT output ordering
+The mathematical index range $k = -N/2+1, \ldots, N/2$ (centered at zero) differs from
+the **FFT output ordering** used by `numpy` and `jax.numpy`, which places positive frequencies
+first:
 
-    $$n_{\text{fft}} = 0, 1, \ldots, \tfrac{N}{2}-1, -\tfrac{N}{2}, \ldots, -1$$
+$$n_{\text{fft}} = 0, 1, \ldots, \tfrac{N}{2}-1, -\tfrac{N}{2}, \ldots, -1$$
 
-    In SpectralDiffX, `FourierGrid1D.k` stores the wavenumbers $k_n = 2\pi n_{\text{fft}} / L$ in
-    this FFT order (as returned by `jnp.fft.fftfreq(N, d=L/N) * 2*pi`). When computing derivatives
-    or inspecting the spectrum, use `jnp.fft.fftshift` to reorder to the centered representation.
+In SpectralDiffX, `FourierGrid1D.k` stores the wavenumbers $k_n = 2\pi n_{\text{fft}} / L$ in
+this FFT order (as returned by `jnp.fft.fftfreq(N, d=L/N) * 2*pi`). When computing derivatives
+or inspecting the spectrum, use `jnp.fft.fftshift` to reorder to the centered representation.
+:::
 
 ---
 
@@ -165,13 +166,14 @@ The $\mathbf{k} = 0$ mode (mean) is singular for the **Poisson equation** ($\alp
 
 This is the most efficient spectral solver — it requires only two FFTs and a pointwise division.
 
-!!! note "Non-periodic boundary conditions"
-    The FFT-based solver above assumes **periodic BCs**. For Dirichlet ($\psi = 0$) or
-    Neumann ($\partial\psi/\partial n = 0$) boundaries, the DST and DCT transforms play
-    the same role. See [Spectral Transforms: DST & DCT](spectral_transforms.md) for the
-    transform definitions and [Spectral Elliptic Solvers](elliptic_solvers.md) for the
-    full solver algorithms. For irregular (masked) domains, see the
-    [Capacitance Matrix Method](capacitance.md).
+:::{note} Non-periodic boundary conditions
+The FFT-based solver above assumes **periodic BCs**. For Dirichlet ($\psi = 0$) or
+Neumann ($\partial\psi/\partial n = 0$) boundaries, the DST and DCT transforms play
+the same role. See [Spectral Transforms: DST & DCT](spectral_transforms.md) for the
+transform definitions and [Spectral Elliptic Solvers](elliptic_solvers.md) for the
+full solver algorithms. For irregular (masked) domains, see the
+[Capacitance Matrix Method](capacitance.md).
+:::
 
 ---
 

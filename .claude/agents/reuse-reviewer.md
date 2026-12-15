@@ -1,6 +1,6 @@
 ---
 name: reuse-reviewer
-description: Read-only reviewer that checks a spectraldiffx diff for re-implemented functionality — new helpers, wavenumber arrays, dealiasing masks, DCT / DST kernels, Laplacian eigenvalue formulas, BC-to-transform dispatch, spectral solves, Chebyshev matrices or quadrature, Legendre tables, filters or dense linear algebra that duplicate a public name in docs/api/capabilities.md (spectraldiffx and gaussx) or a shared private helper. Use proactively on any change that adds functions, classes, methods or modules, before committing or during code review.
+description: Read-only reviewer that checks a spectraldiffx diff for re-implemented functionality — new helpers, wavenumber arrays, dealiasing masks, DCT / DST kernels, Laplacian eigenvalue formulas, BC-to-transform dispatch, spectral solves, Chebyshev matrices or quadrature, Legendre tables, filters or dense linear algebra that duplicate a public name in docs/capabilities.md (spectraldiffx and gaussx) or a shared private helper. Use proactively on any change that adds functions, classes, methods or modules, before committing or during code review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -20,7 +20,7 @@ in `AGENTS.md`.
    file:line, and say in a few words what it computes (the formula or the
    algorithm, not the name).
 2. For each, search for an existing equivalent:
-   - `docs/api/capabilities.md` — every name in `spectraldiffx.__all__`,
+   - `docs/capabilities.md` — every name in `spectraldiffx.__all__`,
      grouped by API page, then the gaussx section;
    - the methods of the existing classes (`SpectralDerivative1D/2D/3D`,
      `ChebyshevDerivative1D/2D/3D`, `SphericalDerivative1D/2D`, the filters,

@@ -21,6 +21,7 @@ import pytest
 import spectraldiffx as sdx
 from spectraldiffx._src.spherical.grid import _gauss_legendre_nodes_weights
 
+
 REF = np.load(Path(__file__).parent / "data" / "grids_d68f8f6.npz")
 
 KINDS = {"gauss-lobatto": "lobatto", "gauss": "gauss"}

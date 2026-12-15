@@ -1,7 +1,7 @@
 # Eigenvalue Helpers
 
 1-D Laplacian eigenvalues for spectral elliptic solvers.
-See the [theory page](../../theory/spectral_transforms.md#5-finite-difference-eigenvalues) for derivations.
+See the [theory page](../../../spectral-transforms/#id-5-finite-difference-eigenvalues) for derivations.
 
 ## FD2 Eigenvalues (Finite-Difference)
 

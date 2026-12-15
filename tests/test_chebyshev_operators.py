@@ -10,6 +10,7 @@ from spectraldiffx._src.chebyshev.operators import (
     ChebyshevDerivative2D,
 )
 
+
 # ============================================================================
 # 1D derivative tests
 # ============================================================================

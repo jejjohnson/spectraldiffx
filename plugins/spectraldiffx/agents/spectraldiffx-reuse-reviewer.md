@@ -33,7 +33,7 @@ PY
 ```
 
 The capability index
-(<https://jejjohnson.github.io/spectraldiffx/api/capabilities/>) has the
+(<https://jejjohnson.github.io/spectraldiffx/capabilities/>) has the
 same list grouped like the API reference, plus gaussx.
 
 ## Procedure

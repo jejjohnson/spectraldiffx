@@ -16,8 +16,9 @@ The choice of spectral transform is dictated by the boundary conditions of the p
 
 **Physical intuition.** The DST expands the solution in sine modes, which vanish at both endpoints — exactly what Dirichlet conditions require. The DCT expands in cosine modes, whose derivatives vanish at the endpoints — matching Neumann conditions. The FFT uses complex exponentials, which are periodic by construction.
 
-!!! tip "Choosing the right transform"
-    If your field is zero on the boundary, use DST-I. If the *gradient* of your field is zero on the boundary, use DCT-II. If the domain wraps around, use the FFT. Mixing these up produces the wrong eigenvalues and incorrect solutions.
+:::{tip} Choosing the right transform
+If your field is zero on the boundary, use DST-I. If the *gradient* of your field is zero on the boundary, use DCT-II. If the domain wraps around, use the FFT. Mixing these up produces the wrong eigenvalues and incorrect solutions.
+:::
 
 ![DST-I (sine) and DCT-II (cosine) basis functions for N=8. DST-I modes vanish at the boundaries (Dirichlet), while DCT-II modes have zero slope (Neumann).](../images/eigenfunction_gallery/basis_functions_stem.png)
 
@@ -54,8 +55,9 @@ DCT-III is the unnormalized inverse of DCT-II, and vice versa. DCT-I and DCT-IV 
 | DCT-III | DCT-II | $1 / (2N)$ |
 | DCT-IV | DCT-IV | $1 / (2N)$ |
 
-!!! note "FFT-based computation"
-    All four DCT types can be computed via FFT-based algorithms in $O(N \log N)$ time, by embedding the input into a sequence of length $2N$ (or $2(N-1)$) and extracting the real part of the FFT output.
+:::{note} FFT-based computation
+All four DCT types can be computed via FFT-based algorithms in $O(N \log N)$ time, by embedding the input into a sequence of length $2N$ (or $2(N-1)$) and extracting the real part of the FFT output.
+:::
 
 ---
 
@@ -116,11 +118,13 @@ Each type requires a **uniform scale** applied to all coefficients, plus possibl
 | DST-III | $\sqrt{1/(2N)}$ | pre-scale $x[N{-}1]$ by $\sqrt{2}$ |
 | DST-IV | $\sqrt{1/(2N)}$ | none |
 
-!!! note "DCT-I edge weights"
-    DCT-I ortho normalization requires asymmetric weighting of the boundary elements. Both $x[0]$ and $x[N-1]$ carry different quadrature weights (coefficient 1) than interior points (coefficient 2) in the underlying cosine expansion, so a simple uniform post-scaling of the unnormalized output is not sufficient — the endpoints must be pre-scaled by $1/\sqrt{2}$ before the transform.
+:::{note} DCT-I edge weights
+DCT-I ortho normalization requires asymmetric weighting of the boundary elements. Both $x[0]$ and $x[N-1]$ carry different quadrature weights (coefficient 1) than interior points (coefficient 2) in the underlying cosine expansion, so a simple uniform post-scaling of the unnormalized output is not sufficient — the endpoints must be pre-scaled by $1/\sqrt{2}$ before the transform.
+:::
 
-!!! tip "When to use ortho"
-    Use orthonormal transforms whenever you need energy-preserving spectral analysis (Parseval), or when you want the transform to be its own inverse (types I and IV with `norm="ortho"` are exactly involutory). For solving PDEs where you control the eigenvalue division explicitly, the unnormalized convention is often simpler.
+:::{tip} When to use ortho
+Use orthonormal transforms whenever you need energy-preserving spectral analysis (Parseval), or when you want the transform to be its own inverse (types I and IV with `norm="ortho"` are exactly involutory). For solving PDEs where you control the eigenvalue division explicitly, the unnormalized convention is often simpler.
+:::
 
 ---
 
@@ -181,8 +185,9 @@ These cover problems with different BCs on the left and right boundaries of the 
 
 $$\lambda_k = -\frac{4}{\Delta x^2} \sin^2\!\left(\frac{\pi(2k+1)}{4N}\right)$$
 
-!!! note "Why the same formula?"
-    Although these four cases involve different transforms (DST-III, DCT-III, DST-IV, DCT-IV) and different physical setups, the eigenvalue formula is identical because the mode indices are all half-integer-shifted. The distinction lies in the eigenfunctions and the forward/backward transforms used in the solver.
+:::{note} Why the same formula?
+Although these four cases involve different transforms (DST-III, DCT-III, DST-IV, DCT-IV) and different physical setups, the eigenvalue formula is identical because the mode indices are all half-integer-shifted. The distinction lies in the eigenfunctions and the forward/backward transforms used in the solver.
+:::
 
 #### Complete BC × grid-type mapping
 
@@ -195,8 +200,9 @@ $$\lambda_k = -\frac{4}{\Delta x^2} \sin^2\!\left(\frac{\pi(2k+1)}{4N}\right)$$
 | Periodic | Either | FFT | $-4/\Delta x^2 \cdot \sin^2(\pi k/N)$ | Yes |
 | Mixed (all 4) | Either | III/IV types | $-4/\Delta x^2 \cdot \sin^2(\pi(2k{+}1)/[4N])$ | No |
 
-!!! info "References"
-    This table is derived from Saverin (2023), "SailFFish" (Table 1) and Fuka (2014), "PoisFFT" (Tables 2–4).
+:::{note} References
+This table is derived from Saverin (2023), "SailFFish" (Table 1) and Fuka (2014), "PoisFFT" (Tables 2–4).
+:::
 
 ### 2-D eigenvalue matrix
 
@@ -206,8 +212,9 @@ $$\Lambda_{j,i} = \lambda_j^{(y)} + \lambda_i^{(x)}$$
 
 This separability is what makes spectral solvers so efficient in rectangular domains — the 2-D solve reduces to 1-D transforms along each axis and a pointwise division.
 
-!!! note "Discrete vs continuous eigenvalues"
-    These are the eigenvalues of the **discrete** finite-difference operator, not the continuous Laplacian. They are the correct denominator when inverting the 5-point stencil. Using continuous eigenvalues ($-k^2$) instead would introduce a systematic error at high wavenumbers.
+:::{note} Discrete vs continuous eigenvalues
+These are the eigenvalues of the **discrete** finite-difference operator, not the continuous Laplacian. They are the correct denominator when inverting the 5-point stencil. Using continuous eigenvalues ($-k^2$) instead would introduce a systematic error at high wavenumbers.
+:::
 
 ---
 
@@ -256,13 +263,14 @@ The continuous Laplacian eigenvalues for each BC/grid combination are:
 
 where $\tilde{k} = \min(k, N - k)$.
 
-!!! tip "Which eigenvalues to use in SpectralDiffX"
-    All **Layer 0 functions** (`solve_helmholtz_dst`, `solve_poisson_dst`, etc.) accept an `approximation` keyword argument:
+:::{tip} Which eigenvalues to use in SpectralDiffX
+All **Layer 0 functions** (`solve_helmholtz_dst`, `solve_poisson_dst`, etc.) accept an `approximation` keyword argument:
 
-    - `approximation="fd2"` (default): Uses discrete finite-difference eigenvalues. Correct when inverting the 5-point stencil Laplacian — the transform and eigenvalues are matched to the same discrete operator. Convergence is $O(h^2)$.
-    - `approximation="spectral"`: Uses continuous (pseudo-spectral) eigenvalues. Gives spectral accuracy for smooth solutions but is *not* the exact inverse of the FD stencil.
+- `approximation="fd2"` (default): Uses discrete finite-difference eigenvalues. Correct when inverting the 5-point stencil Laplacian — the transform and eigenvalues are matched to the same discrete operator. Convergence is $O(h^2)$.
+- `approximation="spectral"`: Uses continuous (pseudo-spectral) eigenvalues. Gives spectral accuracy for smooth solutions but is *not* the exact inverse of the FD stencil.
 
-    **Layer 1 FFT solver classes** (`SpectralHelmholtzSolver1D`, `SpectralHelmholtzSolver2D`, `SpectralHelmholtzSolver3D`) always use continuous wavenumbers from the `FourierGrid`.
+**Layer 1 FFT solver classes** (`SpectralHelmholtzSolver1D`, `SpectralHelmholtzSolver2D`, `SpectralHelmholtzSolver3D`) always use continuous wavenumbers from the `FourierGrid`.
+:::
 
 ![Discrete finite-difference eigenvalues (blue circles) vs continuous eigenvalues (red squares) for N=32. The two agree for low wavenumbers but diverge near the Nyquist frequency.](../images/solver_comparison/discrete_vs_continuous_eigenvalues.png)
 

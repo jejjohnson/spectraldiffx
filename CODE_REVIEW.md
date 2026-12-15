@@ -49,7 +49,7 @@ order, `__all__` order, the numpydoc section format, a missing
 ### 1. Reuse and boundaries
 
 - Every function, class or module the diff **adds** has been checked against
-  [`docs/api/capabilities.md`](docs/api/capabilities.md) (spectraldiffx and
+  [`docs/capabilities.md`](docs/capabilities.md) (spectraldiffx and
   gaussx) and the private helpers in "Reuse before you write". A
   re-implemented wavenumber array, 2/3 mask, DCT / DST, Laplacian eigenvalue
   formula, BC dispatch, spectral solve or gaussx factorisation is a **High**
@@ -130,8 +130,8 @@ order, `__all__` order, the numpydoc section format, a missing
 ### 7. Public API and documentation
 
 - New names: exported from the family `__init__.py` and
-  `spectraldiffx/__init__.py`, a `::: spectraldiffx.<Name>` entry on the
-  right `docs/api/<family>/<page>.md` page, `docs/api/capabilities.md`
+  `src/spectraldiffx/__init__.py`, a `::: spectraldiffx.<Name>` entry on the
+  right `docs/api/<family>/<page>.md` page, `docs/capabilities.md`
   regenerated.
 - Numpy-style docstrings on every function and class: the equation in
   plain text (Unicode / ASCII, no LaTeX), array shapes, BC and grid

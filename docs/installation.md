@@ -26,31 +26,21 @@ We use [uv](https://docs.astral.sh/uv/) for dependency management.
 ```bash
 git clone https://github.com/jejjohnson/spectraldiffx.git
 cd spectraldiffx
-uv sync --group dev
+uv sync
 ```
 
-### Install with all optional dependencies
+This installs the library and what the tests need. The other development tools are dependency groups, which are not part of the published package:
 
-To install the full suite including tests, docs, and example scripts:
-
-```bash
-uv sync --all-extras
-```
-
----
-
-## Optional Dependencies
-
-| Extra | Contents |
+| Group | Contents |
 |-------|----------|
-| `test` | `pytest`, `pytest-cov` |
-| `docs` | `mkdocs-material`, `mkdocstrings`, `mkdocs-jupyter` |
-| `examples` | `diffrax`, `cyclopts`, `xarray`, `matplotlib`, `tqdm` |
-
-Install a specific extra:
+| `lint` | `ruff` |
+| `typecheck` | `ty` |
+| `docs` | `zensical`, `mkdocstrings`, `jupytext` |
+| `examples` | `diffrax`, `xarray`, `matplotlib` and the rest of what the notebooks import |
 
 ```bash
-pip install "spectraldiffx[examples] @ git+https://github.com/jejjohnson/spectraldiffx"
+uv sync --all-groups        # everything
+uv sync --group examples    # or one group
 ```
 
 ---

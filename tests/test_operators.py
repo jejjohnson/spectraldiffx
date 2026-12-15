@@ -8,6 +8,7 @@ from spectraldiffx._src.fourier.operators import (
     SpectralDerivative3D,
 )
 
+
 # --- 1D Tests ---
 
 

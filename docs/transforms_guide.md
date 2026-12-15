@@ -16,9 +16,10 @@ a specific BC type:
 | **Neumann** (du/dn = 0)| DCT-II    | Cosine basis has zero derivative at both endpoints               |
 | **Periodic** (u wraps)  | FFT       | Complex exponentials are periodic by construction                |
 
-!!! tip "Rule of thumb"
-    If your unknown is zero on the boundary, use DST.  If its *derivative* is
-    zero on the boundary, use DCT.  If the domain wraps around, use FFT.
+:::{tip} Rule of thumb
+If your unknown is zero on the boundary, use DST.  If its *derivative* is
+zero on the boundary, use DCT.  If the domain wraps around, use FFT.
+:::
 
 ---
 
@@ -125,9 +126,10 @@ print(f"||X_raw||^2 = {jnp.sum(X_raw**2):.4f}")  # != 55
 | III  | Y[k] = (-1)^k x[N-1] + 2 Sum x[n] sin(pi*(n+1)*(2k+1)/(2N))      | IDST-III = DST-II / (2N)  | Inverse of DST-II           |
 | IV   | Y[k] = 2 Sum x[n] sin(pi*(2n+1)*(2k+1)/(4N))                      | IDST-IV = DST-IV / (2N)   | Self-inverse (up to scale)  |
 
-!!! note "Default types"
-    `dct` and `dctn` default to **type 2**.  `dst` and `dstn` default to **type 1**.
-    These are the most common choices for Neumann and Dirichlet problems respectively.
+:::{note} Default types
+`dct` and `dctn` default to **type 2**.  `dst` and `dstn` default to **type 1**.
+These are the most common choices for Neumann and Dirichlet problems respectively.
+:::
 
 ---
 
@@ -194,33 +196,37 @@ print(f"Spectral:  {spectral_energy:.6f}")
 
 ## Common Pitfalls
 
-!!! warning "DCT-I requires N >= 2"
-    DCT type I is defined for sequences of length N >= 2.  The even-extension
-    trick uses `x[1:-1]`, which requires at least two elements.
+:::{warning} DCT-I requires N >= 2
+DCT type I is defined for sequences of length N >= 2.  The even-extension
+trick uses `x[1:-1]`, which requires at least two elements.
+:::
 
-!!! warning "`dct`/`dst` are 1-D only"
-    Passing a 2-D array to `dct()` or `dst()` raises a `ValueError`.  Use
-    `dctn()` / `dstn()` with the `axes` parameter for multi-dimensional input.
-    ```python
-    # WRONG: raises ValueError("dct expects a 1-D array ...")
-    try:
-        dct(jnp.ones((10, 10)))
-    except ValueError as err:
-        print(err)
+:::{warning} `dct`/`dst` are 1-D only
+Passing a 2-D array to `dct()` or `dst()` raises a `ValueError`.  Use
+`dctn()` / `dstn()` with the `axes` parameter for multi-dimensional input.
+```python
+# WRONG: raises ValueError("dct expects a 1-D array ...")
+try:
+    dct(jnp.ones((10, 10)))
+except ValueError as err:
+    print(err)
 
-    # RIGHT
-    dctn(jnp.ones((10, 10)), type=2, axes=[0, 1])
-    ```
+# RIGHT
+dctn(jnp.ones((10, 10)), type=2, axes=[0, 1])
+```
+:::
 
-!!! warning "Type 3 ortho pre-scaling is handled internally"
-    DCT-III and DST-III require asymmetric input scaling in ortho mode.
-    SpectralDiffX handles this automatically -- do not manually pre-scale
-    your input.  Just pass `norm="ortho"` and the library does the rest.
+:::{warning} Type 3 ortho pre-scaling is handled internally
+DCT-III and DST-III require asymmetric input scaling in ortho mode.
+SpectralDiffX handles this automatically -- do not manually pre-scale
+your input.  Just pass `norm="ortho"` and the library does the rest.
+:::
 
-!!! warning "Match norm modes between forward and inverse"
-    The `norm` argument **must** be the same for the forward and inverse
-    transforms.  Mixing `norm=None` forward with `norm="ortho"` inverse
-    (or vice versa) will give wrong results.
+:::{warning} Match norm modes between forward and inverse
+The `norm` argument **must** be the same for the forward and inverse
+transforms.  Mixing `norm=None` forward with `norm="ortho"` inverse
+(or vice versa) will give wrong results.
+:::
 
 ---
 

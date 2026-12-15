@@ -11,7 +11,7 @@ three things that let them find it.
 
 ## The capability index
 
-The [capability index](api/capabilities.md) lists every public name in
+The [capability index](capabilities.md) lists every public name in
 `spectraldiffx`, grouped as the API reference groups it, with a one-line
 summary; then the public API of gaussx, which spectraldiffx builds on. It
 is regenerated from the code and checked in the test suite, so it never
@@ -57,7 +57,7 @@ This project uses spectraldiffx (pseudospectral grids, derivatives,
 filters, DCT / DST transforms and Poisson / Helmholtz solvers in JAX).
 Before writing wavenumbers, an FFT derivative, a dealiasing mask, a
 DCT / DST or an elliptic solve, search the capability index
-(https://jejjohnson.github.io/spectraldiffx/api/capabilities/) or
+(https://jejjohnson.github.io/spectraldiffx/capabilities/) or
 `spectraldiffx.__all__`, and compose what exists:
 
 - Wavenumbers and the 2/3 mask come from the grid (`FourierGrid2D.k`,

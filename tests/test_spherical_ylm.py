@@ -15,6 +15,7 @@ from scipy.special import sph_harm_y
 
 import spectraldiffx as sdx
 
+
 LMAX = 6
 MODES = [(l, m) for l in range(LMAX + 1) for m in range(l + 1)]
 RADII = [1.0, 6.371e6]
