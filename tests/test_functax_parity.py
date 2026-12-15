@@ -116,6 +116,7 @@ def test_clenshaw_curtis_weights(n, half):
     np.testing.assert_allclose(np.asarray(w), REF[f"cc_{n}_{half}"], rtol=1e-14)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("n", [1, 2, 3, 4, 7, 8, 16, 32, 33, 64, 128, 256])
 def test_gauss_legendre_nodes_and_weights(n):
     nodes, weights = _gauss_legendre_nodes_weights(n)

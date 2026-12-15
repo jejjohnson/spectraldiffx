@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import pytest
 import json
 from pathlib import Path
 
 
+@pytest.mark.docs
 def test_release_please_uses_plain_semver_tags() -> None:
     config = json.loads(
         (Path(__file__).resolve().parents[1] / "release-please-config.json").read_text()

@@ -350,6 +350,7 @@ class TestMixedInhomogeneous2D:
 class TestConvergence:
     """Verify O(h^2) convergence for a smooth non-polynomial solution."""
 
+    @pytest.mark.slow
     def test_dirichlet_convergence(self):
         """Solve with sin*sin solution, verify error decreases as O(h^2)."""
         errors = []

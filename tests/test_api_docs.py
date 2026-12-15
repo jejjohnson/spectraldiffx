@@ -5,6 +5,7 @@ mkdocstrings ``::: spectraldiffx.<name>`` directive under ``docs/api/``, so
 new public API cannot ship without a docs page.
 """
 
+import pytest
 from pathlib import Path
 import re
 
@@ -21,6 +22,7 @@ def _documented_names() -> set[str]:
     return names
 
 
+@pytest.mark.docs
 def test_every_public_name_has_an_api_directive():
     missing = sorted(set(spectraldiffx.__all__) - _documented_names())
     assert not missing, (
@@ -28,6 +30,7 @@ def test_every_public_name_has_an_api_directive():
     )
 
 
+@pytest.mark.docs
 def test_api_directives_point_at_public_names():
     stale = sorted(_documented_names() - set(spectraldiffx.__all__))
     assert not stale, f"docs/api/ documents names not in spectraldiffx.__all__: {stale}"

@@ -28,6 +28,7 @@ PAGES = sorted(
 )
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize("page", PAGES)
 def test_markdown_snippets_run(page):
     check_md_file(fpath=ROOT / page, memory=True)
