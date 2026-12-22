@@ -66,6 +66,11 @@ Rigorous mathematical background on Fourier, Chebyshev, and spherical harmonic m
 Worked examples including KdV solitons, 2D turbulence, and QG models.
 :::
 
+:::{card} Tutorials
+:link: https://jejjohnson.github.io/gridax/tutorials/
+Boxes, triangles and waves: a series, hosted by gridax, on spectral methods next to finite volumes and triangle meshes.
+:::
+
 :::{card} API Reference
 :link: https://jejjohnson.github.io/spectraldiffx/reference/
 Complete API documentation for all public classes and functions.
