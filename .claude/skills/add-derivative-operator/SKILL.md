@@ -6,7 +6,7 @@ description: Add a derivative or physics operator to spectraldiffx — a method 
 # Add a derivative operator
 
 Read "1. Grids", "2. Operators and filters" and "5. JAX numerics" under
-"The contracts" in `AGENTS.md` first; this is the step-by-step.
+"The contracts" in `.claude/rules/code.md` first; this is the step-by-step.
 
 ## 1. Make sure it does not exist yet
 

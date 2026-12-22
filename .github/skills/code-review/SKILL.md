@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a change or pull request in spectraldiffx against CODE_REVIEW.md, the contracts in AGENTS.md (grids, operators and dealiasing, transforms, elliptic solvers, JAX numerics), the boundaries with gaussx and finitevolX, and reuse of existing primitives.
+description: Review a change or pull request in spectraldiffx against CODE_REVIEW.md, the contracts in .claude/rules/code.md (grids, operators and dealiasing, transforms, elliptic solvers, JAX numerics), the boundaries with gaussx and finitevolX, and reuse of existing primitives.
 ---
 
 # Code review
