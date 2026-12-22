@@ -1,6 +1,6 @@
 ---
 name: spectraldiffx-review
-description: Review a change or pull request in spectraldiffx against the repo's own rules — CODE_REVIEW.md, the grid / operator / transform / elliptic-solver / JAX-numerics contracts in AGENTS.md, the boundaries with gaussx and finitevolX, reuse of existing primitives, and spectral numerical correctness. Use when asked to review a diff, branch or PR in this repo.
+description: Review a change or pull request in spectraldiffx against the repo's own rules — CODE_REVIEW.md, the grid / operator / transform / elliptic-solver / JAX-numerics contracts in .claude/rules/code.md, the boundaries with gaussx and finitevolX, reuse of existing primitives, and spectral numerical correctness. Use when asked to review a diff, branch or PR in this repo.
 ---
 
 # Review a spectraldiffx change
@@ -22,7 +22,7 @@ description: Review a change or pull request in spectraldiffx against the repo's
    families; a renamed, removed or re-signatured public name has a
    `DeprecationWarning` alias (finitevolX imports the solvers, eigenvalues,
    transforms and capacitance solver by name).
-5. **Contracts** — for each layer touched, the rules in `AGENTS.md`'s
+5. **Contracts** — for each layer touched, the rules in `.claude/rules/code.md`'s
    contracts: domain conventions and axis order; linear vs nonlinear
    dealiasing; scipy conventions and static `type` / `norm` / `axes`;
    `(∇² − λ)ψ = f`, `_BC_DISPATCH`, the null-mode policy, `_check_finite`;

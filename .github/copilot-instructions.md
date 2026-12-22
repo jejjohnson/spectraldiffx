@@ -6,6 +6,8 @@ module map, the boundaries with gaussx and finitevolX, "reuse before you
 write", the contracts, the tests that enforce them, commands, the pre-commit
 checklist, the docs and notebook rules, git and PR rules).
 
+Rules that matter only for some files are in `.claude/rules/`; `AGENTS.md` has the table of which file to read before you change what.
+
 The essentials, in case you only read this file:
 
 - One package, `src/spectraldiffx/`, three independent families
@@ -18,7 +20,7 @@ The essentials, in case you only read this file:
 - gaussx (upstream) owns the structured linear algebra; finitevolX
   (downstream) imports the solvers, eigenvalues and transforms by name, so
   renames go through a `DeprecationWarning`.
-- Keep the contracts in `AGENTS.md`:
+- Keep the contracts in `.claude/rules/code.md`:
   - **grids**: per-family domain conventions (Fourier `[0, L)`, Chebyshev
     `[−L, L]` half-length, spherical Gauss–Legendre), axis order
     `(…, z, y, x)`, strict 2/3 mask;

@@ -9,7 +9,7 @@ or a linear operator dealiased, a null mode or resonance handled silently,
 a float32 input promoted to float64, a Python branch on a traced value) or
 **boundaries** (a re-implemented DCT, eigenvalue formula or gaussx solve; a
 renamed name finitevolX imports), not style. Read "Boundaries", "Reuse
-before you write" and "The contracts" in [`AGENTS.md`](AGENTS.md) first;
+before you write" and "The contracts" in [`.claude/rules/code.md`](.claude/rules/code.md) first;
 this file is the checklist and the report format.
 
 ---
@@ -20,13 +20,13 @@ Use the following command to get the diff for review:
 
 ```bash
 BASE_BRANCH="$(git rev-parse --verify main >/dev/null 2>&1 && echo main || echo master)"
-git --no-pager diff --no-prefix --unified=100000 --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
+git --no-pager diff --no-prefix --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
 ```
 
 If that fails (e.g. detached HEAD, shallow clone), fall back to:
 
 ```bash
-git --no-pager diff --no-prefix --unified=100000 --minimal "$BASE_BRANCH"...HEAD
+git --no-pager diff --no-prefix --minimal "$BASE_BRANCH"...HEAD
 ```
 
 ### Reading the diff
@@ -147,7 +147,7 @@ order, `__all__` order, the numpydoc section format, a missing
   reference, with the tolerance's provenance in a comment.
 - One behaviour per test; fixtures for different equations and grids;
   non-square, anisotropic grids where axes could be swapped.
-- Tier markers right: unmarked for the fast tier, `slow` above ~3 s
+- Tier markers right: unmarked at most 5 s, `slow` above
   (only the expensive cases of a sweep).
 
 ### 9. Modern Python and dependencies

@@ -44,7 +44,7 @@ in `AGENTS.md`.
      `_cheb_diff_matrix_gauss`, `_transform_along_axis`, `_cheb_nodes`);
      `_src/chebyshev/operators.py` (`_diff_along_axis`, `_check_method`);
      `_src/chebyshev/filters.py` (`_coeff_dtype`);
-     `_src/chebyshev/quadrature.py` (`_cc_weights_numpy`);
+     `_src/chebyshev/quadrature.py` (`clenshaw_curtis_weights`);
      `_src/chebyshev/solvers.py` (`_concrete_numpy`, `_maybe_check_alpha`);
      `_src/spherical/grid.py` (`_gauss_legendre_nodes_weights`,
      `_legendre_matrix`, `_alp_matrix`); `_src/spherical/operators.py`
