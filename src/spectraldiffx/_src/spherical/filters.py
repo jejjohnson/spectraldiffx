@@ -78,7 +78,7 @@ class SphericalFilter1D(eqx.Module):
         -------
         Num[Array, "N"]
         """
-        if alpha < 0:
+        if isinstance(alpha, (int, float)) and alpha < 0:
             raise ValueError(f"alpha must be >= 0, got {alpha}")
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
@@ -103,8 +103,8 @@ class SphericalFilter1D(eqx.Module):
             F(l) = exp(−ν_h · [l(l+1)/R²]^(p/2) · Δt)
 
         where R = ``grid.L / π`` is the sphere radius.  Simulates
-        high-order diffusion ``∂u/∂t = (−1)^{p+1} ν_h ∇^p u`` with the
-        damping rate independent of R for fixed ν_h.
+        high-order diffusion ``∂u/∂t = −ν_h (−∇²)^{p/2} u``.  For fixed ν_h the
+        damping rate of degree l scales as R⁻ᵖ.
 
         Parameters
         ----------
@@ -123,7 +123,7 @@ class SphericalFilter1D(eqx.Module):
         -------
         Num[Array, "N"]
         """
-        if nu_hyper < 0:
+        if isinstance(nu_hyper, (int, float)) and nu_hyper < 0:
             raise ValueError(f"nu_hyper must be >= 0, got {nu_hyper}")
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
@@ -181,7 +181,7 @@ class SphericalFilter2D(eqx.Module):
         spectral : bool
             If ``True``, treat ``u`` as SHT coefficients.
         """
-        if alpha < 0:
+        if isinstance(alpha, (int, float)) and alpha < 0:
             raise ValueError(f"alpha must be >= 0, got {alpha}")
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
@@ -221,7 +221,7 @@ class SphericalFilter2D(eqx.Module):
         spectral : bool
             If ``True``, treat ``u`` as SHT coefficients.
         """
-        if nu_hyper < 0:
+        if isinstance(nu_hyper, (int, float)) and nu_hyper < 0:
             raise ValueError(f"nu_hyper must be >= 0, got {nu_hyper}")
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")

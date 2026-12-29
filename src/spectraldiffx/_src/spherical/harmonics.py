@@ -51,9 +51,9 @@ class SphericalHarmonicTransform(eqx.Module):
 
     Mathematical Formulation
     ------------------------
-    Expansion in orthonormal spherical harmonics:
+    Expansion in P̃ₗᵐ·e^{imφ}, with the FFT unnormalised as in NumPy:
 
-        u(θ, φ) = Σₗ Σₘ û(l, m) · P̃ₗᵐ(cos θ) · e^{imφ}
+        u(θ, φ) = (1/Nlon) Σₗ Σₘ û(l, m) · P̃ₗᵐ(cos θ) · e^{imφ}
 
     Forward SHT:
 

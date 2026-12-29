@@ -2,7 +2,6 @@
 Tests for SphericalDerivative1D and SphericalDerivative2D.
 """
 
-import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -184,62 +183,41 @@ def test_spherical_deriv2d_divergence_of_zonal_gradient():
 
 def test_spherical_deriv2d_divergence_free_streamfunction_velocity():
     """
-    The velocity field derived from a streamfunction must be divergence-free.
+    Velocity from a streamfunction with odd zonal wavenumber is divergence-free.
 
-    For ψ(theta, phi) = (1 - cos²(theta)) * cos(phi), the geostrophic
-    velocity components are:
-        v_theta = -1/(R*sin) * dψ/dphi = sin(phi)*sin(theta)/R
-        v_phi   = 1/R * dψ/dtheta     = 2*sin(theta)*cos(theta)*cos(phi)/R
-
-    Analytically: div(v_theta, v_phi) = 0.
+    For ψ = sin θ cos θ cos φ (a combination of Y_2^±1), V = r̂ × ∇ψ is
+        V_θ = cos θ sin φ / R,  V_φ = cos 2θ cos φ / R.
+    The field must be smooth at the poles: sin²θ cos φ, for one, is not.
     """
-    Nx, Ny = 32, 16
-    g = SphericalGrid2D.from_N_L(Nx, Ny)
+    g = SphericalGrid2D.from_N_L(32, 16)
     d = SphericalDerivative2D(g)
     PHI, THETA = g.X
     R = g.Ly / jnp.pi
 
-    # ψ = (1 - cos²θ)*cos(φ) = sin²(θ)*cos(φ) — theta part is polynomial in cos(θ)
-    psi = (1.0 - jnp.cos(THETA) ** 2) * jnp.cos(PHI)
-    sin_theta = jnp.sin(THETA)
+    grad_theta, grad_phi = d.gradient(jnp.sin(THETA) * jnp.cos(THETA) * jnp.cos(PHI))
+    v_theta, v_phi = -grad_phi, grad_theta
 
-    psi_hat = jnp.fft.fft(psi, axis=-1)
-    m_phys = 2 * jnp.pi * jnp.fft.fftfreq(Nx, g.dx)
-    dpsi_dphi = jnp.fft.ifft(1j * m_phys[None, :] * psi_hat, axis=-1).real
-    dpsi_dtheta = jax.vmap(d.deriv_theta.gradient, in_axes=1, out_axes=1)(psi)
-
-    v_theta = -dpsi_dphi / (R * sin_theta)
-    v_phi = dpsi_dtheta / R
-
-    div_v = d.divergence(v_theta, v_phi)
-    assert jnp.allclose(div_v, 0.0, atol=1e-10), (
-        f"Streamfunction velocity should be divergence-free; "
-        f"max |div| = {float(jnp.max(jnp.abs(div_v))):.2e}"
-    )
+    assert jnp.allclose(v_theta, jnp.cos(THETA) * jnp.sin(PHI) / R, atol=1e-12)
+    assert jnp.allclose(v_phi, jnp.cos(2 * THETA) * jnp.cos(PHI) / R, atol=1e-12)
+    assert jnp.allclose(d.divergence(v_theta, v_phi), 0.0, atol=1e-10)
 
 
 def test_spherical_deriv2d_divergence_known_div_free_field():
     """
     Analytically divergence-free field should have zero divergence.
 
-    For V = (sin(phi)*sin(theta)/R, sin(2*theta)*cos(phi)/R):
-        d(V_theta*sin)/dtheta = d(sin²θ*sin(phi)/R)/dtheta = sin(2θ)*sin(phi)/R
-        dV_phi/dphi = d(sin(2θ)*cos(phi)/R)/dphi = -sin(2θ)*sin(phi)/R
+    For V = (cos θ sin φ, cos 2θ cos φ):
+        ∂(V_θ sin θ)/∂θ = cos 2θ sin φ
+        ∂V_φ/∂φ = −cos 2θ sin φ
     They cancel, so div = 0.
     """
-    Nx, Ny = 32, 16
-    g = SphericalGrid2D.from_N_L(Nx, Ny)
+    g = SphericalGrid2D.from_N_L(32, 16)
     d = SphericalDerivative2D(g)
     PHI, THETA = g.X
-    R = g.Ly / jnp.pi
-
-    v_theta = jnp.sin(PHI) * jnp.sin(THETA) / R
-    v_phi = jnp.sin(2 * THETA) * jnp.cos(PHI) / R
-
-    div_v = d.divergence(v_theta, v_phi)
-    assert jnp.allclose(div_v, 0.0, atol=1e-10), (
-        f"Known div-free field: max |div| = {float(jnp.max(jnp.abs(div_v))):.2e}"
+    div_v = d.divergence(
+        jnp.cos(THETA) * jnp.sin(PHI), jnp.cos(2 * THETA) * jnp.cos(PHI)
     )
+    assert jnp.allclose(div_v, 0.0, atol=1e-10)
 
 
 # ---------------------------------------------------------------------------
@@ -260,50 +238,57 @@ def test_spherical_deriv2d_advection_scalar_zero_velocity():
     assert jnp.allclose(adv, 0.0, atol=1e-15), "Zero velocity must give zero advection"
 
 
-def test_spherical_deriv2d_advection_scalar_zonal_flow():
-    """
-    For v_theta = 1/R, v_phi = 0, q = cos(theta) (zonal field):
-
-        (V·∇)q = v_theta * grad_theta(q)
-               = (1/R) * (-sin(theta)/R) = -sin(theta) / R²
-    """
-    Nx, Ny = 32, 16
-    g = SphericalGrid2D.from_N_L(Nx, Ny)
-    d = SphericalDerivative2D(g)
+def test_spherical_deriv2d_advection_scalar_meridional_flow():
+    """V = (sin θ, 0) and q = cos θ give (V·∇)q = −sin²θ / R."""
+    g = SphericalGrid2D.from_N_L(32, 16)
     _PHI, THETA = g.X
-    R = g.Ly / jnp.pi
-
-    v_theta = jnp.ones((Ny, Nx)) / R
-    v_phi = jnp.zeros((Ny, Nx))
-    q = jnp.cos(THETA)
-
-    adv = d.advection_scalar(v_theta, v_phi, q)
-    expected = -jnp.sin(THETA) / R**2
-    assert jnp.allclose(adv, expected, atol=1e-10), (
-        f"Zonal advection: max error = {float(jnp.max(jnp.abs(adv - expected))):.2e}"
+    adv = SphericalDerivative2D(g).advection_scalar(
+        jnp.sin(THETA), jnp.zeros_like(THETA), jnp.cos(THETA)
     )
+    R = g.Ly / jnp.pi
+    assert jnp.allclose(adv, -(jnp.sin(THETA) ** 2) / R, atol=1e-10)
 
 
-def test_spherical_deriv2d_advection_scalar_phi_flow():
-    """
-    For v_theta = 0, v_phi = 1.0, q = cos(phi):
-
-        (V·∇)q = v_phi * grad_phi(cos(phi))
-               = 1.0 * (-sin(phi) / (R * sin(theta)))
-               = -sin(phi) / (R * sin(theta))
-    """
-    Nx, Ny = 32, 16
-    g = SphericalGrid2D.from_N_L(Nx, Ny)
-    d = SphericalDerivative2D(g)
+def test_spherical_deriv2d_advection_scalar_solid_body_rotation():
+    """V = (0, sin θ) and q = sin θ cos φ give (V·∇)q = −sin θ sin φ / R."""
+    g = SphericalGrid2D.from_N_L(32, 16)
     PHI, THETA = g.X
-    R = g.Ly / jnp.pi
-
-    v_theta = jnp.zeros((Ny, Nx))
-    v_phi = jnp.ones((Ny, Nx))
-    q = jnp.cos(PHI)
-
-    adv = d.advection_scalar(v_theta, v_phi, q)
-    expected = -jnp.sin(PHI) / (R * jnp.sin(THETA))
-    assert jnp.allclose(adv, expected, atol=1e-10), (
-        f"Phi-flow advection: max error = {float(jnp.max(jnp.abs(adv - expected))):.2e}"
+    adv = SphericalDerivative2D(g).advection_scalar(
+        jnp.zeros_like(THETA), jnp.sin(THETA), jnp.sin(THETA) * jnp.cos(PHI)
     )
+    R = g.Ly / jnp.pi
+    assert jnp.allclose(adv, -jnp.sin(THETA) * jnp.sin(PHI) / R, atol=1e-10)
+
+
+def test_spherical_deriv2d_advection_scalar_is_free_of_aliasing():
+    """The kept modes of (V·∇)q match a grid twice as fine (gh-90 on the sphere).
+
+    ψ and q fill every mode the 2/3 rule keeps, so the untruncated product
+    reaches twice the cutoff. With dealias=None nothing is truncated.
+    """
+    coarse = SphericalGrid2D.from_N_L(48, 24)
+    fine = SphericalGrid2D.from_N_L(96, 48)
+    mask = np.asarray(coarse.dealias_filter()) > 0
+    m = np.fft.fftfreq(48, 1 / 48).astype(int)
+    rng = np.random.default_rng(0)
+    # One smooth random field per role, from real coefficients û(l, m) = û(l, −m).
+    amplitude = rng.standard_normal((2, 24, 25)) * mask[:, :25]
+
+    def advect(grid):
+        fields = []
+        for a in amplitude:
+            c = np.zeros((grid.Ny, grid.Nx))
+            for col in np.flatnonzero(mask[0]):
+                c[:24, m[col] % grid.Nx] = a[:, abs(m[col])] * grid.Nx
+            fields.append(grid.transform(jnp.asarray(c), inverse=True))
+        psi, q = fields
+        d = SphericalDerivative2D(grid)
+        grad_theta, grad_phi = d.gradient(psi)
+        adv_hat = grid.transform(d.advection_scalar(-grad_phi, grad_theta, q))
+        return np.asarray(adv_hat)[:24, m % grid.Nx] / grid.Nx
+
+    got, expected = advect(coarse), advect(fine)
+    np.testing.assert_allclose(
+        got[mask], expected[mask], atol=1e-10 * np.abs(expected).max()
+    )
+    np.testing.assert_allclose(got[~mask], 0.0, atol=1e-10 * np.abs(expected).max())

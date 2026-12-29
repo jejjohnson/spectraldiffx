@@ -186,9 +186,11 @@ class SphericalHelmholtzSolver(eqx.Module):
         Float[Array, ...]
             Solution in physical space.
         """
-        if alpha < 0:
+        # A traced α cannot be checked.
+        concrete = isinstance(alpha, (int, float))
+        if concrete and alpha < 0:
             raise ValueError(f"alpha must be >= 0, got {alpha}")
-        if zero_mean is False and alpha == 0:
+        if zero_mean is False and concrete and alpha == 0:
             raise ValueError(
                 "zero_mean=False with alpha=0: the l=0 mode of the solution is "
                 "undefined (gh-92). Use zero_mean=None (default) or True."
@@ -347,18 +349,6 @@ class SphericalHelmholtzDecomposition(eqx.Module):
     This is the spherical analogue of the classical Helmholtz
     decomposition for 2D incompressible/irrotational flow, and is the
     foundation of vorticity–divergence spectral GFD models.
-
-    Accuracy note
-    -------------
-    The intermediate divergence and curl rely on
-    :class:`SphericalDerivative2D`, whose colatitude derivative uses a
-    1D Legendre transform column-by-column.  That is exact only for
-    zonal (m = 0) modes; for m ≠ 0 modes there is a small truncation
-    error proportional to the resolved smoothness of V.  The
-    Laplace–Beltrami inversion itself is spectrally exact.  Pipelines
-    that require machine-precision round-trip reconstruction of
-    arbitrary fields should first project V onto its vorticity /
-    divergence in SHT space (future work).
 
     Attributes
     ----------

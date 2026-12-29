@@ -72,7 +72,8 @@ fails under a transform, in float32, or in someone else's pipeline.
   `(Nz, Ny, Nx)`; the last axis is x (`test_anisotropic.py` catches swaps).
 - **Dealiasing is a grid setting** (`dealias="2/3"` or `None`; the Fourier
   grids reject anything else, `_validate_dealias`). The Fourier mask keeps mode `n` iff `3|n| < N`, strictly,
-  on integer mode numbers (gh-88).
+  on integer mode numbers (gh-88). The spherical mask does the same for the
+  order `m` and keeps degree `l` iff `3l < 2·Ny`.
 - **Transforms are unnormalised forward, normalised inverse**
   (`grid.transform(u)` is `fft`, `transform(û, inverse=True)` is `ifft`).
 
@@ -90,6 +91,8 @@ fails under a transform, in float32, or in someone else's pipeline.
   mode, so `laplacian(inverse_laplacian(u)) == u`, gh-91). **Nonlinear
   products do**: `jacobian` and `advection_scalar` truncate both factors and
   the product; anything you multiply yourself goes through `apply_dealias`.
+  On the sphere `advection_scalar` truncates the tracer and the product, not
+  the velocity, whose components are not smooth scalars at the poles.
 - **Complex physical input raises** `TypeError` (`_real`, gh-93): transform
   the real and imaginary parts separately.
 - **Signs are physical**: `hyperviscosity` is always dissipative
