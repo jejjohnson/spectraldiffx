@@ -43,7 +43,7 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Num
 
-from .grid import SphericalGrid1D, SphericalGrid2D
+from .grid import SphericalGrid1D, SphericalGrid2D, _check_nonnegative
 from .operators import SphericalDerivative2D
 
 
@@ -187,10 +187,8 @@ class SphericalHelmholtzSolver(eqx.Module):
             Solution in physical space.
         """
         # A traced α cannot be checked.
-        concrete = isinstance(alpha, (int, float))
-        if concrete and alpha < 0:
-            raise ValueError(f"alpha must be >= 0, got {alpha}")
-        if zero_mean is False and concrete and alpha == 0:
+        concrete_alpha = _check_nonnegative("alpha", alpha)
+        if zero_mean is False and concrete_alpha == 0:
             raise ValueError(
                 "zero_mean=False with alpha=0: the l=0 mode of the solution is "
                 "undefined (gh-92). Use zero_mean=None (default) or True."
@@ -349,6 +347,9 @@ class SphericalHelmholtzDecomposition(eqx.Module):
     This is the spherical analogue of the classical Helmholtz
     decomposition for 2D incompressible/irrotational flow, and is the
     foundation of vorticity–divergence spectral GFD models.
+
+    The potentials are recovered up to degree Ny − 2: at degree Ny − 1 the
+    divergence and the curl alias (see :class:`SphericalDerivative2D`).
 
     Attributes
     ----------

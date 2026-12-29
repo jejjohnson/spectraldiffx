@@ -80,6 +80,17 @@ def _gauss_legendre_nodes_weights(N: int):
     return np.asarray(nodes)[::-1].copy(), np.asarray(weights)[::-1].copy()
 
 
+def _check_nonnegative(name: str, value: float | Array) -> float | None:
+    """Return a concrete ``value``, raising if it is negative; ``None`` if traced."""
+    try:
+        concrete = float(value)
+    except (TypeError, jax.errors.ConcretizationTypeError):
+        return None
+    if concrete < 0:
+        raise ValueError(f"{name} must be >= 0, got {concrete}")
+    return concrete
+
+
 def _legendre_two_thirds_mask(N: int) -> Float[Array, "N"]:
     """
     2/3-rule mask for degrees l = 0, …, N − 1 on N Gauss nodes.

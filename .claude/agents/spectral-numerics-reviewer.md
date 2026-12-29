@@ -46,7 +46,7 @@ are given. Read "The contracts" in `.claude/rules/code.md`.
 4. **Aliasing.** Linear operators keep every resolved mode (gh-91);
    nonlinear products truncate both factors and the product with the
    strict mask `3|n| < N` on integer mode numbers (gh-88, gh-90); the
-   Chebyshev cut-off is `int(2N/3)`; spherical `l ≤ 2N // 3`. A product
+   Chebyshev cut-off is `int(2N/3)`; spherical degree `3l < 2N`. A product
    formed in physical space and returned without `apply_dealias` is a
    finding.
 5. **Nyquist.** On an even grid an odd derivative of the Nyquist mode must

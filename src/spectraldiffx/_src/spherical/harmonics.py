@@ -7,8 +7,7 @@ Legendre Polynomial matrices.
 
 Normalisation convention
 ------------------------
-All ALPs are *orthonormal* (Schmidt semi-normalised including the extra
-√((2l+1)/2) factor), so that for the Gauss–Legendre weights wⱼ:
+All ALPs are *orthonormal* in μ = cos θ, so that for the Gauss–Legendre weights wⱼ:
 
     Σⱼ wⱼ · P̃ₗᵐ(cos θⱼ) · P̃_{l'}^m(cos θⱼ) = δ_{l, l'}
 

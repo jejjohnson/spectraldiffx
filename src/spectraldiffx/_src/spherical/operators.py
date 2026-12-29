@@ -296,6 +296,10 @@ class SphericalDerivative2D(eqx.Module):
         Laplacian (via eigenvalue in spectral space):
             nabla^2 u = sum_{l,m} -l*(l+1)/R^2 * u_hat(l,m) * Y_l^m
 
+    Divergence and curl are exact for fields built from potentials of degree
+    l <= Ny - 2. At l = Ny - 1, V_theta*sin(theta) has degree Ny, one more than
+    the transform holds. The '2/3' rule stays well below that.
+
     Attributes
     ----------
     grid : SphericalGrid2D

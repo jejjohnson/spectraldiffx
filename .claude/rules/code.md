@@ -25,7 +25,7 @@ fails under a transform, in float32, or in someone else's pipeline.
 | **equinox** | Every grid, operator, filter, transform class and solver is an `eqx.Module`; `__check_init__`; `eqx.error_if` | Never a dataclass or a plain class for anything that holds arrays (a dataclass is not a pytree). Settings that pick a code path are `eqx.field(static=True)` (`method`, `bc_x`, `base_bc` and the capacitance `shape` are; older grid fields such as `dealias` and `node_type` are not yet, #102); validation goes in `__check_init__`. |
 | **gaussx** | Capacitance correction, masked and diagonalised operators, eigen-factorised shifted solves, Kronecker-sum solves | A solve, factorisation, Woodbury or capacitance correction comes from gaussx, not a hand-written `jnp.linalg` call; the dense `jnp.linalg.solve` fallbacks in the Chebyshev solvers (traced grids only) are the documented exception. |
 | **jaxtyping** | Shape annotations (`Float[Array, "Ny Nx"]`) | Annotate every public array argument and return; shape strings stay quoted (ruff's `UP037` is off for that reason). |
-| **numpy / scipy** | Construction-time precomputation; `scipy.fft` as the test reference for the transforms | Never on a traced value; keep it out of `__call__` / `solve` (gh-98: the spherical GFD solvers still rebuild their scipy tables inside `solve` and cannot be jitted). |
+| **numpy / scipy** | Construction-time precomputation; `scipy.fft` as the test reference for the transforms | Never on a traced value; keep it out of `__call__` / `solve` (gh-98: tables rebuilt inside `solve` once kept the spherical GFD solvers from being jitted). |
 
 ## Reuse before you write
 
@@ -188,7 +188,7 @@ fails under a transform, in float32, or in someone else's pipeline.
 - **Under every transform.** A new public operator or solver joins `CASES`
   in `tests/test_tracing.py` (`jit` equals eager, `vmap` equals a loop,
   `grad` matches a central finite difference to 1e-6); a known gap is an
-  `xfail(strict=True)` naming its issue, like `_JIT_XFAIL` (gh-98).
+  `xfail(strict=True)` naming its issue.
 
 ### The public API
 

@@ -233,5 +233,6 @@ def test_spherical_coefficient_can_be_traced(f):
     """α and ν are validated only when concrete (gh-103)."""
     u = jnp.asarray(np.random.default_rng(0).standard_normal((8, 16)))
     assert _close(jax.jit(f)(u, 0.5), f(u, 0.5))
-    with pytest.raises(ValueError, match=">= 0"):
-        f(u, -0.5)
+    for negative in (-0.5, np.float32(-0.5), jnp.asarray(-0.5)):
+        with pytest.raises(ValueError, match=">= 0"):
+            f(u, negative)
