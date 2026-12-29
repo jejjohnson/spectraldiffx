@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/jejjohnson/spectraldiffx/compare/0.1.3...0.2.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **spherical:** SphericalDerivative2D.advection_scalar truncates the tracer and the product when the grid has dealias="2/3" (the default), and the spherical 2/3 mask drops one more degree or order when the size is divisible by 3.
+
+### Bug Fixes
+
+* **spherical:** differentiate each zonal wavenumber in its own legendre basis ([#195](https://github.com/jejjohnson/spectraldiffx/issues/195)) ([1d5c80a](https://github.com/jejjohnson/spectraldiffx/commit/1d5c80aea46547cbbf4b032414c70c3487b87fa1))
+
 ## [0.1.3](https://github.com/jejjohnson/spectraldiffx/compare/0.1.2...0.1.3) (2026-12-05)
 
 
