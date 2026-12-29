@@ -19,7 +19,7 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Num
 
-from .grid import SphericalGrid1D, SphericalGrid2D
+from .grid import SphericalGrid1D, SphericalGrid2D, _check_nonnegative
 
 
 # Array-shape aliases:
@@ -78,8 +78,7 @@ class SphericalFilter1D(eqx.Module):
         -------
         Num[Array, "N"]
         """
-        if alpha < 0:
-            raise ValueError(f"alpha must be >= 0, got {alpha}")
+        _check_nonnegative("alpha", alpha)
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
         c = u if spectral else self.grid.transform(u)
@@ -103,8 +102,8 @@ class SphericalFilter1D(eqx.Module):
             F(l) = exp(−ν_h · [l(l+1)/R²]^(p/2) · Δt)
 
         where R = ``grid.L / π`` is the sphere radius.  Simulates
-        high-order diffusion ``∂u/∂t = (−1)^{p+1} ν_h ∇^p u`` with the
-        damping rate independent of R for fixed ν_h.
+        high-order diffusion ``∂u/∂t = −ν_h (−∇²)^{p/2} u``.  For fixed ν_h the
+        damping rate of degree l scales as R⁻ᵖ.
 
         Parameters
         ----------
@@ -123,8 +122,7 @@ class SphericalFilter1D(eqx.Module):
         -------
         Num[Array, "N"]
         """
-        if nu_hyper < 0:
-            raise ValueError(f"nu_hyper must be >= 0, got {nu_hyper}")
+        _check_nonnegative("nu_hyper", nu_hyper)
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
         c = u if spectral else self.grid.transform(u)
@@ -181,8 +179,7 @@ class SphericalFilter2D(eqx.Module):
         spectral : bool
             If ``True``, treat ``u`` as SHT coefficients.
         """
-        if alpha < 0:
-            raise ValueError(f"alpha must be >= 0, got {alpha}")
+        _check_nonnegative("alpha", alpha)
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
         u_hat = u if spectral else self.grid.transform(u)
@@ -221,8 +218,7 @@ class SphericalFilter2D(eqx.Module):
         spectral : bool
             If ``True``, treat ``u`` as SHT coefficients.
         """
-        if nu_hyper < 0:
-            raise ValueError(f"nu_hyper must be >= 0, got {nu_hyper}")
+        _check_nonnegative("nu_hyper", nu_hyper)
         if power <= 0:
             raise ValueError(f"power must be > 0, got {power}")
         u_hat = u if spectral else self.grid.transform(u)

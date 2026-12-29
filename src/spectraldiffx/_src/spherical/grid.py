@@ -13,11 +13,11 @@ Conventions
     • Gauss–Legendre nodes never include the poles, so sin θ > 0 everywhere.
     • Longitude φ ∈ [0, 2π): uniform, FFT-ready.
 
-ALP normalisation (Schmidt semi-normalised)
+ALP normalisation (orthonormal in μ)
 
     P̃ₗᵐ(μ) = Nₗ,ₘ · Pₗᵐ(μ),    Nₗ,ₘ = √((2l+1)/2 · (l−m)! / (l+m)!)
 
-which makes the columns orthonormal against the GL weights:
+which makes the rows orthonormal against the GL weights:
 
     Σⱼ wⱼ · P̃ₗᵐ(μⱼ) · P̃_{l'}^m(μⱼ) = δ_{l, l'}
 
@@ -80,13 +80,36 @@ def _gauss_legendre_nodes_weights(N: int):
     return np.asarray(nodes)[::-1].copy(), np.asarray(weights)[::-1].copy()
 
 
+def _check_nonnegative(name: str, value: float | Array) -> float | None:
+    """Return a concrete ``value``, raising if it is negative; ``None`` if traced."""
+    try:
+        concrete = float(value)
+    except (TypeError, jax.errors.ConcretizationTypeError):
+        return None
+    if concrete < 0:
+        raise ValueError(f"{name} must be >= 0, got {concrete}")
+    return concrete
+
+
+def _legendre_two_thirds_mask(N: int) -> Float[Array, "N"]:
+    """
+    2/3-rule mask for degrees l = 0, …, N − 1 on N Gauss nodes.
+
+    Keeps l ≤ L with 3L ≤ 2N − 1, that is 3l < 2N. The product of two kept
+    fields has degree 2L; projecting it on a kept degree integrates a
+    polynomial of degree 3L, which N Gauss nodes do exactly up to 2N − 1. At
+    3L = 2N (N divisible by 3) the product aliases back onto degree L.
+    """
+    return jnp.where(3 * jnp.arange(N) < 2 * N, 1.0, 0.0)
+
+
 def _legendre_matrix(l_values: np.ndarray, mu: np.ndarray) -> np.ndarray:
     """
     Compute the normalised Legendre polynomial matrix.
 
     P_norm[l_idx, j] = sqrt((2*l+1)/2) * P_l(mu_j)
 
-    This normalisation makes the columns orthonormal with respect to the
+    This normalisation makes the rows orthonormal with respect to the
     Gauss-Legendre quadrature weights:
         sum_j w_j * P_norm[l, j] * P_norm[l', j] = delta_{l, l'}
 
@@ -256,7 +279,7 @@ class SphericalGrid1D(eqx.Module):
     dx : float
         Average grid spacing L/N [rad] (metric for resolution; spacing is non-uniform).
     dealias : str or None
-        Dealiasing method ('2/3' rule truncates l > 2*N//3, None keeps all).
+        Dealiasing method ('2/3' rule keeps l with 3*l < 2*N, None keeps all).
     """
 
     N: int
@@ -265,6 +288,7 @@ class SphericalGrid1D(eqx.Module):
     dealias: Literal["2/3", None] | None
     # Precomputed at init (numpy -> jax arrays)
     _nodes: Float[Array, "N"]
+    _theta: Float[Array, "N"]
     _weights: Float[Array, "N"]
     _P_matrix: Float[Array, "N N"]  # P_l_norm[l, j]
 
@@ -285,6 +309,9 @@ class SphericalGrid1D(eqx.Module):
         P_np = _legendre_matrix(l_values, nodes_np)
 
         self._nodes = jnp.asarray(nodes_np)
+        # From the float64 nodes: arccos of a node rounded to float32 loses
+        # most of its digits near the poles.
+        self._theta = jnp.asarray(np.arccos(nodes_np))
         self._weights = jnp.asarray(weights_np)
         self._P_matrix = jnp.asarray(P_np)
 
@@ -389,7 +416,7 @@ class SphericalGrid1D(eqx.Module):
         theta : Float[Array, "N"]
             Colatitude [rad].
         """
-        return jnp.arccos(self._nodes)
+        return self._theta
 
     @property
     def nodes_weights(self) -> tuple[Float[Array, "N"], Float[Array, "N"]]:
@@ -411,7 +438,7 @@ class SphericalGrid1D(eqx.Module):
     @property
     def l_dealias(self) -> Float[Array, "N"]:
         """
-        Dealiased degree array: keeps l <= 2*N//3, zeros out higher degrees.
+        Dealiased degree array: keeps l with 3*l < 2*N, zeros out higher degrees.
 
         Returns
         -------
@@ -419,8 +446,7 @@ class SphericalGrid1D(eqx.Module):
         """
         l = self.l
         if self.dealias == "2/3":
-            cutoff = 2 * self.N // 3
-            return jnp.where(l <= cutoff, l, 0.0)
+            return l * _legendre_two_thirds_mask(self.N)
         return l
 
     def dealias_filter(self) -> Float[Array, "N"]:
@@ -432,10 +458,8 @@ class SphericalGrid1D(eqx.Module):
         mask : Float[Array, "N"]
             Binary mask in degree space.
         """
-        l = self.l
         if self.dealias == "2/3":
-            cutoff = 2 * self.N // 3
-            return jnp.where(l <= cutoff, 1.0, 0.0)
+            return _legendre_two_thirds_mask(self.N)
         return jnp.ones(self.N)
 
     # ------------------------------------------------------------------
@@ -493,10 +517,10 @@ class SphericalGrid2D(eqx.Module):
 
     Full Spherical Harmonic Transform (SHT):
         Forward:
-            u_hat(l, m) = (1/2) sum_j w_j sum_k P_l^m_norm(cos(theta_j))
+            u_hat(l, m) = sum_j w_j sum_k P_l^m_norm(cos(theta_j))
                               * u(theta_j, phi_k) * exp(-i*m*phi_k)
         Inverse:
-            u(theta_j, phi_k) = sum_{l,m} u_hat(l, m)
+            u(theta_j, phi_k) = (1/Nx) sum_{l,m} u_hat(l, m)
                                   * P_l^m_norm(cos(theta_j)) * exp(i*m*phi_k)
 
     In practice:
@@ -512,11 +536,13 @@ class SphericalGrid2D(eqx.Module):
     Lx : float
         Longitude domain [rad].  Standard: 2*pi.
     Ly : float
-        Latitude / colatitude domain [rad].  Standard: pi.
+        Pole-to-pole arc length pi * R, which sets the sphere's radius
+        R = Ly / pi.  Unit sphere: pi.  The colatitude theta is in radians
+        whatever Ly is.
     dx : float
         Longitude grid spacing = Lx / Nx.
     dy : float
-        Average latitude spacing = Ly / Ny (non-uniform grid).
+        Average latitude spacing = Ly / Ny (non-uniform grid), in units of Ly.
     dealias : str or None
         Dealiasing method.
     """
@@ -530,10 +556,13 @@ class SphericalGrid2D(eqx.Module):
     dealias: Literal["2/3", None] | None
     # Precomputed GL data
     _nodes_y: Float[Array, "Ny"]
+    _theta_y: Float[Array, "Ny"]
     _weights_y: Float[Array, "Ny"]
     # ALP matrix per zonal wavenumber: shape (Nx, Ny, Ny)
     # _P_lm[m_fft_idx, l_idx, lat_idx] = N_{l,|m|} * P_l^{|m|}(cos(theta_j))
     _P_lm: Float[Array, "Nx Ny Ny"]
+    # The one degree above it, l = Ny, which ∂/∂θ of degree Ny - 1 needs
+    _P_top: Float[Array, "Nx Ny"]
 
     def __init__(
         self,
@@ -555,11 +584,11 @@ class SphericalGrid2D(eqx.Module):
 
         nodes_np, weights_np = _gauss_legendre_nodes_weights(Ny)
         self._nodes_y = jnp.asarray(nodes_np)
+        self._theta_y = jnp.asarray(np.arccos(nodes_np))
         self._weights_y = jnp.asarray(weights_np)
 
         # Zonal wavenumbers in FFT order
         m_fft = np.fft.fftfreq(Nx, 1.0 / Nx).astype(int)  # integer wavenumbers
-        l_values = np.arange(Ny)
 
         # Build ALP matrix using |m| for each FFT wavenumber.
         # Note: both positive-m and negative-m columns share the same
@@ -569,10 +598,11 @@ class SphericalGrid2D(eqx.Module):
         # give correct eigenvalue computations (Laplacian, solvers) because l
         # alone determines the eigenvalue -l*(l+1)/R^2.
         m_abs = np.abs(m_fft)
-        tables = _alp_tables(np.arange(m_abs.max() + 1), l_values[-1], nodes_np)
-        P_lm_np = tables[m_abs]  # (Nx, Ny, Ny): one table per FFT wavenumber
+        tables = _alp_tables(np.arange(m_abs.max() + 1), Ny, nodes_np)
+        P_lm_np = tables[m_abs]  # (Nx, Ny + 1, Ny): one table per FFT wavenumber
 
-        self._P_lm = jnp.asarray(P_lm_np)
+        self._P_lm = jnp.asarray(P_lm_np[:, :Ny])
+        self._P_top = jnp.asarray(P_lm_np[:, Ny])
 
     # ------------------------------------------------------------------
     # Consistency / factory
@@ -653,7 +683,7 @@ class SphericalGrid2D(eqx.Module):
     @property
     def y(self) -> Float[Array, "Ny"]:
         """Colatitude grid points theta = arccos(mu_j) in (0, pi)."""
-        return jnp.arccos(self._nodes_y)
+        return self._theta_y
 
     @property
     def nodes_weights_y(
@@ -741,8 +771,9 @@ class SphericalGrid2D(eqx.Module):
         2D dealiasing filter: outer product of l-filter and m-filter.
 
         For the '2/3' rule:
-            - Keeps l <= 2*Ny//3 in latitude
-            - Keeps |m| <= 2*Nx//3 / 2 in longitude (Fourier 2/3 rule)
+            - Keeps degree l iff 3*l < 2*Ny (N Gauss nodes integrate
+              polynomials up to degree 2*Ny - 1 exactly)
+            - Keeps order m iff 3*|m| < Nx (the Fourier 2/3 rule)
 
         Returns
         -------
@@ -750,16 +781,9 @@ class SphericalGrid2D(eqx.Module):
             Binary mask (1 = kept, 0 = truncated).
         """
         if self.dealias == "2/3":
-            l = self.l  # (Ny,)
-            l_cutoff = 2 * self.Ny // 3
-            l_mask = jnp.where(l <= l_cutoff, 1.0, 0.0)  # (Ny,)
-
-            m_phys = 2 * jnp.pi * jnp.fft.fftfreq(self.Nx, self.dx)
-            m_max = jnp.abs(m_phys).max()
-            m_cutoff = m_max * 2.0 / 3.0
-            m_mask = jnp.where(jnp.abs(m_phys) <= m_cutoff, 1.0, 0.0)  # (Nx,)
-
-            return jnp.outer(l_mask, m_mask)
+            m = jnp.fft.fftfreq(self.Nx, 1.0 / self.Nx)  # integer orders
+            m_mask = jnp.where(3 * jnp.abs(m) < self.Nx, 1.0, 0.0)  # (Nx,)
+            return jnp.outer(_legendre_two_thirds_mask(self.Ny), m_mask)
         return jnp.ones((self.Ny, self.Nx))
 
     # ------------------------------------------------------------------

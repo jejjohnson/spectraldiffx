@@ -7,8 +7,7 @@ Legendre Polynomial matrices.
 
 Normalisation convention
 ------------------------
-All ALPs are *orthonormal* (Schmidt semi-normalised including the extra
-√((2l+1)/2) factor), so that for the Gauss–Legendre weights wⱼ:
+All ALPs are *orthonormal* in μ = cos θ, so that for the Gauss–Legendre weights wⱼ:
 
     Σⱼ wⱼ · P̃ₗᵐ(cos θⱼ) · P̃_{l'}^m(cos θⱼ) = δ_{l, l'}
 
@@ -51,9 +50,9 @@ class SphericalHarmonicTransform(eqx.Module):
 
     Mathematical Formulation
     ------------------------
-    Expansion in orthonormal spherical harmonics:
+    Expansion in P̃ₗᵐ·e^{imφ}, with the FFT unnormalised as in NumPy:
 
-        u(θ, φ) = Σₗ Σₘ û(l, m) · P̃ₗᵐ(cos θ) · e^{imφ}
+        u(θ, φ) = (1/Nlon) Σₗ Σₘ û(l, m) · P̃ₗᵐ(cos θ) · e^{imφ}
 
     Forward SHT:
 

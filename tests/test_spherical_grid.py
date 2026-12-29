@@ -144,6 +144,37 @@ def test_spherical_grid_2d_dealias_filter_shape():
     assert mask.shape == (Ny, Nx)
 
 
+@pytest.mark.parametrize("N", [16, 23, 24, 25])
+def test_dealias_filter_keeps_products_free_of_aliasing(N):
+    """The kept part of a product of two kept fields equals the exact projection.
+
+    For N = 24 the degree l = 16 = 2N/3 must go: the square of P̃₁₆ aliases back
+    onto l = 16, because 3·16 = 48 exceeds the 2N − 1 = 47 that N nodes
+    integrate exactly.
+    """
+    g = SphericalGrid1D.from_N_L(N, np.pi)
+    mask = np.asarray(g.dealias_filter())
+    top = int(np.flatnonzero(mask)[-1])
+    assert 3 * top <= 2 * N - 1 < 3 * (top + 1)
+
+    fine = SphericalGrid1D.from_N_L(2 * N, np.pi)
+
+    def square(grid):
+        c = jnp.zeros(grid.N).at[top].set(1.0)
+        return np.asarray(grid.transform(grid.transform(c, inverse=True) ** 2))
+
+    np.testing.assert_allclose(
+        square(g)[: top + 1], square(fine)[: top + 1], atol=1e-12
+    )
+
+
+def test_spherical_grid_2d_dealias_filter_is_strict_per_axis():
+    g = SphericalGrid2D.from_N_L(Nx=48, Ny=24)
+    kept = np.asarray(g.dealias_filter()) > 0
+    m = np.abs(np.fft.fftfreq(48, 1 / 48))
+    assert np.array_equal(kept, np.outer(np.arange(24) < 16, m < 16))
+
+
 def test_spherical_grid_2d_sht_roundtrip():
     """Forward + inverse SHT should recover the original field."""
     Nx, Ny = 32, 16

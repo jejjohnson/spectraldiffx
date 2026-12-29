@@ -20,7 +20,11 @@ Physical-space covariant gradient components (unit-vector frame):
 Divergence and scalar curl of a tangent field V = (V_θ, V_φ):
 
     ∇·V     = (1 / (R·sin θ)) · [∂(V_θ·sin θ)/∂θ + ∂V_φ/∂φ]
-    (∇×V)·r̂ = (1 / (R·sin θ)) · [∂V_θ/∂φ − ∂(V_φ·sin θ)/∂θ]
+    (∇×V)·r̂ = (1 / (R·sin θ)) · [∂(V_φ·sin θ)/∂θ − ∂V_θ/∂φ]
+
+Colatitude derivative, order by order in m (ε_l^m = √((l² − m²)/(4l² − 1))):
+
+    sin θ · dP̃ₗᵐ/dθ = l·ε_{l+1}^m·P̃_{l+1}^m − (l+1)·ε_l^m·P̃_{l−1}^m
 
 Laplace–Beltrami (scalar) eigenvalue relation:
 
@@ -35,17 +39,23 @@ References
 ----------
 [1] Boyd, J. P. (2001). Chebyshev and Fourier Spectral Methods.
 [4] Durran, D. R. (2010). Numerical Methods for Fluid Dynamics.
+[5] Schaeffer, N. (2013). Efficient spherical harmonic transforms aimed at
+    pseudospectral numerical simulations. Geochem. Geophys. Geosyst. 14.
 """
 
 from __future__ import annotations
 
 import equinox as eqx
-import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float, Num
 
-from .grid import SphericalGrid1D, SphericalGrid2D, _alp_matrix
+from .grid import (
+    SphericalGrid1D,
+    SphericalGrid2D,
+    _alp_matrix,
+    _gauss_legendre_nodes_weights,
+)
 
 
 # Array-shape aliases used in this module:
@@ -100,15 +110,18 @@ class SphericalDerivative1D(eqx.Module):
     1D spectral derivative operator on Gauss-Legendre latitude grid.
 
     Supports colatitude (theta) gradient and Laplacian using Legendre polynomial
-    spectral coefficients.
+    spectral coefficients.  Zonal (m = 0) fields only: a column of a field with
+    odd zonal wavenumber is not a polynomial in cos(theta), so use
+    :class:`SphericalDerivative2D` for fields that vary in longitude.
 
     Mathematical Formulation:
     -------------------------
     Expand u in normalised Legendre polynomials:
         u(theta) = sum_l c_l * P_l_norm(cos(theta))
 
-    Colatitude gradient (using recurrence P_l'(cos(theta)) = -P_l^1(cos(theta))):
-        du/d_theta = -sum_l c_l * sqrt(l*(l+1)) * P_l^1_norm(cos(theta))
+    Colatitude gradient (dP_l(cos(theta))/d_theta = P_l^1(cos(theta)), with the
+    Condon-Shortley phase in P_l^1):
+        du/d_theta = sum_l c_l * sqrt(l*(l+1)) * P_l^1_norm(cos(theta))
 
     Laplacian on the unit sphere (eigenvalue relation):
         nabla^2_sphere u = -sum_l c_l * l*(l+1) / R^2 * P_l_norm(cos(theta))
@@ -128,7 +141,7 @@ class SphericalDerivative1D(eqx.Module):
     def __init__(self, grid: SphericalGrid1D):
         self.grid = grid
         N = grid.N
-        nodes_np = np.array(grid._nodes)
+        nodes_np, _ = _gauss_legendre_nodes_weights(N)
         P1_np = _gradient_alp_matrix(N, nodes_np)
         self._P1_matrix = jnp.asarray(P1_np)
         l = np.arange(N, dtype=np.float64)
@@ -178,7 +191,7 @@ class SphericalDerivative1D(eqx.Module):
 
         Algorithm:
             1. Forward DLT: c_l = P_norm_matrix @ (w * u)
-            2. Multiply:    c_grad_l = -sqrt(l*(l+1)) * c_l
+            2. Multiply:    c_grad_l = +sqrt(l*(l+1)) * c_l
             3. Reconstruct: du/d_theta = P1_norm_matrix.T @ c_grad
 
         Parameters
@@ -278,32 +291,69 @@ class SphericalDerivative2D(eqx.Module):
             div V = 1/(R*sin(theta)) * [d(V_theta*sin(theta))/d_theta + d(V_phi)/d_phi]
 
         Scalar curl (vertical component of curl):
-            curl V = 1/(R*sin(theta)) * [d(V_theta)/d_phi - d(V_phi*sin(theta))/d_theta]
+            curl V = 1/(R*sin(theta)) * [d(V_phi*sin(theta))/d_theta - d(V_theta)/d_phi]
 
         Laplacian (via eigenvalue in spectral space):
             nabla^2 u = sum_{l,m} -l*(l+1)/R^2 * u_hat(l,m) * Y_l^m
+
+    Divergence and curl are exact for fields built from potentials of degree
+    l <= Ny - 2. At l = Ny - 1, V_theta*sin(theta) has degree Ny, one more than
+    the transform holds. The '2/3' rule stays well below that.
 
     Attributes
     ----------
     grid : SphericalGrid2D
         The full lat-lon grid.
-    deriv_theta : SphericalDerivative1D
-        1D operator reused for latitude derivatives.
     """
 
     grid: SphericalGrid2D
-    deriv_theta: SphericalDerivative1D
 
-    def __init__(self, grid: SphericalGrid2D):
-        self.grid = grid
-        # Build a compatible 1D grid from the latitude parameters
-        grid_1d = SphericalGrid1D(
-            N=grid.Ny,
-            L=grid.Ly,
-            dx=grid.dy,
-            dealias=grid.dealias,
+    @property
+    def deriv_theta(self) -> SphericalDerivative1D:
+        """1D operator on the same latitudes, for zonal (m = 0) fields."""
+        return SphericalDerivative1D(
+            SphericalGrid1D(
+                N=self.grid.Ny,
+                L=self.grid.Ly,
+                dx=self.grid.dy,
+                dealias=self.grid.dealias,
+            )
         )
-        self.deriv_theta = SphericalDerivative1D(grid_1d)
+
+    def _d_dtheta(
+        self, u: Num[Array, "Ny Nx"], spectral: bool = False
+    ) -> Float[Array, "Ny Nx"]:
+        """Colatitude derivative ∂u/∂θ, each zonal wavenumber in its own basis.
+
+        With u = Σₗₘ cₗᵐ P̃ₗᵐ e^{imφ} and ε_l^m = √((l² − m²)/(4l² − 1)),
+
+            sin θ · ∂u/∂θ = Σₗₘ bₗᵐ P̃ₗᵐ e^{imφ},
+            bₗᵐ = (l−1)·ε_l^m·c_{l−1}^m − (l+2)·ε_{l+1}^m·c_{l+1}^m,
+
+        for l = 0, …, Ny (Schaeffer 2013).  A field of odd m carries a factor
+        sin θ, so expanding its columns in the m = 0 basis does not converge
+        (gh-97).
+        """
+        grid = self.grid
+        c = u if spectral else grid.transform(u)  # (Nl, Nm)
+
+        l = np.arange(grid.Ny + 1)[:, None]  # (Nl + 1, 1)
+        m = np.fft.fftfreq(grid.Nx, 1.0 / grid.Nx)  # (Nm,)
+        eps = np.sqrt(np.maximum(l**2 - m**2, 0.0) / np.abs(4 * l**2 - 1))
+        up = jnp.asarray(((l - 1) * eps)[1:])  # l = 1, …, Ny
+        down = jnp.asarray((l + 2)[:-2] * eps[1:-1])  # l = 0, …, Ny − 2
+
+        b = jnp.zeros((grid.Ny + 1, grid.Nx), dtype=c.dtype)  # (Nl + 1, Nm)
+        b = b.at[1:].add(up * c).at[:-2].add(-down * c[1:])
+
+        b_m = jnp.einsum("mlj,lm->jm", grid._P_lm, b[:-1])  # (Nlat, Nm)
+        b_m = b_m + grid._P_top.T * b[-1]
+        return jnp.fft.ifft(b_m, axis=-1).real / jnp.sin(grid.y)[:, None]
+
+    def _d_dphi(self, u: Num[Array, "Ny Nx"]) -> Float[Array, "Ny Nx"]:
+        """Longitude derivative ∂u/∂φ by FFT."""
+        u_hat = jnp.fft.fft(u, axis=-1)
+        return jnp.fft.ifft(1j * self.grid.m * u_hat, axis=-1).real
 
     def gradient(
         self, u: Float[Array, "Ny Nx"], spectral: bool = False
@@ -328,18 +378,9 @@ class SphericalDerivative2D(eqx.Module):
         """
         R = self.grid.Ly / jnp.pi
 
-        # --- theta-component: vmap 1D gradient over longitude columns ---
-        u_phys = self.grid.transform(u, inverse=True).real if spectral else u
-        du_dtheta = jax.vmap(self.deriv_theta.gradient, in_axes=1, out_axes=1)(
-            u_phys
-        )  # (Ny, Nx)
-
-        # --- phi-component via FFT ---
-        u_hat_fft = jnp.fft.fft(u_phys, axis=-1)  # (Ny, Nx)
-        m_phys = 2 * jnp.pi * jnp.fft.fftfreq(self.grid.Nx, self.grid.dx)  # (Nx,)
-        du_dphi = jnp.fft.ifft(
-            1j * m_phys[None, :] * u_hat_fft, axis=-1
-        ).real  # (Ny, Nx)
+        u_phys = self.grid.transform(u, inverse=True) if spectral else u
+        du_dtheta = self._d_dtheta(u, spectral=spectral)  # (Ny, Nx)
+        du_dphi = self._d_dphi(u_phys)  # (Ny, Nx)
 
         # Apply metric factors
         sin_theta = jnp.sin(self.grid.y)[:, None]  # (Ny, 1)
@@ -375,18 +416,8 @@ class SphericalDerivative2D(eqx.Module):
         R = self.grid.Ly / jnp.pi
         sin_theta = jnp.sin(self.grid.y)[:, None]  # (Ny, 1)
 
-        # d(V_theta * sin(theta))/d_theta
-        vs = v_theta * sin_theta  # (Ny, Nx)
-        d_vs_dtheta = jax.vmap(self.deriv_theta.gradient, in_axes=1, out_axes=1)(
-            vs
-        )  # (Ny, Nx)
-
-        # dV_phi/d_phi via FFT
-        m_phys = 2 * jnp.pi * jnp.fft.fftfreq(self.grid.Nx, self.grid.dx)  # (Nx,)
-        vp_hat = jnp.fft.fft(v_phi, axis=-1)  # (Ny, Nx)
-        d_vp_dphi = jnp.fft.ifft(
-            1j * m_phys[None, :] * vp_hat, axis=-1
-        ).real  # (Ny, Nx)
+        d_vs_dtheta = self._d_dtheta(v_theta * sin_theta)  # (Ny, Nx)
+        d_vp_dphi = self._d_dphi(v_phi)  # (Ny, Nx)
 
         return (d_vs_dtheta + d_vp_dphi) / (R * sin_theta)
 
@@ -421,14 +452,8 @@ class SphericalDerivative2D(eqx.Module):
         R = self.grid.Ly / jnp.pi
         sin_theta = jnp.sin(self.grid.y)[:, None]  # (Nlat, 1)
 
-        # ∂V_θ/∂φ via FFT along the longitude axis.
-        m_phys = 2 * jnp.pi * jnp.fft.fftfreq(self.grid.Nx, self.grid.dx)  # (Nlon,)
-        vt_hat = jnp.fft.fft(v_theta, axis=-1)
-        d_vt_dphi = jnp.fft.ifft(1j * m_phys[None, :] * vt_hat, axis=-1).real
-
-        # ∂(V_φ·sin θ)/∂θ via the GL-latitude derivative.
-        vs = v_phi * sin_theta
-        d_vs_dtheta = jax.vmap(self.deriv_theta.gradient, in_axes=1, out_axes=1)(vs)
+        d_vt_dphi = self._d_dphi(v_theta)
+        d_vs_dtheta = self._d_dtheta(v_phi * sin_theta)
 
         # Standard curl convention (positive in NH for solid-body rotation):
         return (d_vs_dtheta - d_vt_dphi) / (R * sin_theta)
@@ -532,6 +557,19 @@ class SphericalDerivative2D(eqx.Module):
         in physical space:
 
             (V·∇) q = V_θ · ∇_θ q + V_φ · ∇_φ q
+
+        With ``grid.dealias="2/3"``, q and the product are truncated with
+        ``grid.dealias_filter()``.  V is used as given, because its components
+        are not smooth scalars on the sphere: the result is free of aliasing
+        when V comes from a truncated ψ and χ.  With ``dealias=None`` nothing
+        is truncated.
         """
-        grad_theta_q, grad_phi_q = self.gradient(q)
-        return v_theta * grad_theta_q + v_phi * grad_phi_q
+        if self.grid.dealias is None:
+            grad_theta_q, grad_phi_q = self.gradient(q)
+            return v_theta * grad_theta_q + v_phi * grad_phi_q
+        mask = self.grid.dealias_filter()
+        q_hat = mask * self.grid.transform(q)
+        grad_theta_q, grad_phi_q = self.gradient(q_hat, spectral=True)
+        product = v_theta * grad_theta_q + v_phi * grad_phi_q
+        product_hat = mask * self.grid.transform(product)
+        return self.grid.transform(product_hat, inverse=True)

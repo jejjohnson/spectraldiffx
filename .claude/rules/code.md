@@ -25,7 +25,7 @@ fails under a transform, in float32, or in someone else's pipeline.
 | **equinox** | Every grid, operator, filter, transform class and solver is an `eqx.Module`; `__check_init__`; `eqx.error_if` | Never a dataclass or a plain class for anything that holds arrays (a dataclass is not a pytree). Settings that pick a code path are `eqx.field(static=True)` (`method`, `bc_x`, `base_bc` and the capacitance `shape` are; older grid fields such as `dealias` and `node_type` are not yet, #102); validation goes in `__check_init__`. |
 | **gaussx** | Capacitance correction, masked and diagonalised operators, eigen-factorised shifted solves, Kronecker-sum solves | A solve, factorisation, Woodbury or capacitance correction comes from gaussx, not a hand-written `jnp.linalg` call; the dense `jnp.linalg.solve` fallbacks in the Chebyshev solvers (traced grids only) are the documented exception. |
 | **jaxtyping** | Shape annotations (`Float[Array, "Ny Nx"]`) | Annotate every public array argument and return; shape strings stay quoted (ruff's `UP037` is off for that reason). |
-| **numpy / scipy** | Construction-time precomputation; `scipy.fft` as the test reference for the transforms | Never on a traced value; keep it out of `__call__` / `solve` (gh-98: the spherical GFD solvers still rebuild their scipy tables inside `solve` and cannot be jitted). |
+| **numpy / scipy** | Construction-time precomputation; `scipy.fft` as the test reference for the transforms | Never on a traced value; keep it out of `__call__` / `solve` (gh-98: tables rebuilt inside `solve` once kept the spherical GFD solvers from being jitted). |
 
 ## Reuse before you write
 
@@ -72,7 +72,8 @@ fails under a transform, in float32, or in someone else's pipeline.
   `(Nz, Ny, Nx)`; the last axis is x (`test_anisotropic.py` catches swaps).
 - **Dealiasing is a grid setting** (`dealias="2/3"` or `None`; the Fourier
   grids reject anything else, `_validate_dealias`). The Fourier mask keeps mode `n` iff `3|n| < N`, strictly,
-  on integer mode numbers (gh-88).
+  on integer mode numbers (gh-88). The spherical mask does the same for the
+  order `m` and keeps degree `l` iff `3l < 2·Ny`.
 - **Transforms are unnormalised forward, normalised inverse**
   (`grid.transform(u)` is `fft`, `transform(û, inverse=True)` is `ifft`).
 
@@ -90,6 +91,8 @@ fails under a transform, in float32, or in someone else's pipeline.
   mode, so `laplacian(inverse_laplacian(u)) == u`, gh-91). **Nonlinear
   products do**: `jacobian` and `advection_scalar` truncate both factors and
   the product; anything you multiply yourself goes through `apply_dealias`.
+  On the sphere `advection_scalar` truncates the tracer and the product, not
+  the velocity, whose components are not smooth scalars at the poles.
 - **Complex physical input raises** `TypeError` (`_real`, gh-93): transform
   the real and imaginary parts separately.
 - **Signs are physical**: `hyperviscosity` is always dissipative
@@ -185,7 +188,7 @@ fails under a transform, in float32, or in someone else's pipeline.
 - **Under every transform.** A new public operator or solver joins `CASES`
   in `tests/test_tracing.py` (`jit` equals eager, `vmap` equals a loop,
   `grad` matches a central finite difference to 1e-6); a known gap is an
-  `xfail(strict=True)` naming its issue, like `_JIT_XFAIL` (gh-98).
+  `xfail(strict=True)` naming its issue.
 
 ### The public API
 

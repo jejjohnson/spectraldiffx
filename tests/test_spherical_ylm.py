@@ -1,8 +1,8 @@
 """Spherical operators on every real spherical harmonic with l ≤ 6 (gh-119).
 
 The other spherical tests use zonal or even-m fields such as cos θ or
-sin²θ cos φ, which cannot see errors that only affect odd zonal wavenumber
-m (#97). Here every Re Y_l^m with l ≤ 6 and 0 ≤ m ≤ l, from
+sin 2θ cos φ, which cannot see errors that only affect odd zonal wavenumber
+m (gh-97). Here every Re Y_l^m with l ≤ 6 and 0 ≤ m ≤ l, from
 ``scipy.special.sph_harm_y``, is tested at radius R = 1 and at the Earth's
 radius. The radius is set through ``Ly = πR``; ``Lx`` stays 2π, and
 ``grid.X`` is (φ, θ) in radians either way.
@@ -85,19 +85,7 @@ def test_gradient_phi(sphere, lm):
     _assert_close(grad_phi, expected, max(np.abs(expected).max(), 1 / radius), 1e-10)
 
 
-@pytest.mark.parametrize(
-    "lm",
-    [
-        pytest.param(
-            lm,
-            id=_mode_id(lm),
-            marks=pytest.mark.xfail(
-                lm[1] % 2 == 1, reason="gh-97: ∂θ wrong for odd m", strict=True
-            ),
-        )
-        for lm in MODES
-    ],
-)
+@pytest.mark.parametrize("lm", MODES, ids=_mode_id)
 def test_gradient_theta(sphere, lm):
     grid, radius, theta, phi = sphere
     l, m = lm
@@ -108,6 +96,63 @@ def test_gradient_theta(sphere, lm):
     expected /= radius
     grad_theta, _ = sdx.SphericalDerivative2D(grid).gradient(jnp.asarray(y))
     _assert_close(grad_theta, expected, max(np.abs(expected).max(), 1 / radius), 1e-8)
+
+
+def _grad_ylm(l, m, radius, theta, phi):
+    """∇Re(Y_l^m) from the exact ladder relation, in unit-vector components."""
+    y = sph_harm_y(l, m, theta, phi)
+    # ∂θ Y_l^m = m cot θ Y_l^m + √((l−m)(l+m+1)) e^{−iφ} Y_l^{m+1}
+    dtheta = m / np.tan(theta) * y
+    if m < l:
+        ladder = np.sqrt((l - m) * (l + m + 1)) * np.exp(-1j * phi)
+        dtheta = dtheta + ladder * sph_harm_y(l, m + 1, theta, phi)
+    return np.real(dtheta) / radius, np.real(1j * m * y) / (radius * np.sin(theta))
+
+
+@pytest.mark.parametrize("lm", [lm for lm in MODES if lm[0] > 0], ids=_mode_id)
+def test_divergence_and_curl(sphere, lm):
+    """div(∇Y) = curl(r̂×∇Y) = −l(l+1)/R² Y, and the two cross terms vanish."""
+    grid, radius, theta, phi = sphere
+    l, m = lm
+    lap = -l * (l + 1) / radius**2 * _ylm(l, m, theta, phi)
+    g_theta, g_phi = map(jnp.asarray, _grad_ylm(l, m, radius, theta, phi))
+    deriv = sdx.SphericalDerivative2D(grid)
+    scale = np.abs(lap).max()
+    _assert_close(deriv.divergence(g_theta, g_phi), lap, scale, 1e-10)
+    _assert_close(deriv.curl(-g_phi, g_theta), lap, scale, 1e-10)
+    _assert_close(deriv.curl(g_theta, g_phi), 0.0, scale, 1e-10)
+    _assert_close(deriv.divergence(-g_phi, g_theta), 0.0, scale, 1e-10)
+
+
+@pytest.mark.parametrize("Ny", [16, 64])
+def test_gradient_theta_at_the_highest_degree(Ny):
+    """∂θ of degree l = Ny − 1 needs P̃ of degree Ny, one above the transform."""
+    grid = sdx.SphericalGrid2D.from_N_L(Nx=2 * Ny, Ny=Ny)
+    phi, theta = (np.asarray(a) for a in grid.X)
+    deriv = sdx.SphericalDerivative2D(grid)
+    for m in (1, Ny // 2, Ny - 1):
+        expected, _ = _grad_ylm(Ny - 1, m, 1.0, theta, phi)
+        got, _ = deriv.gradient(jnp.asarray(_ylm(Ny - 1, m, theta, phi)))
+        _assert_close(got, expected, np.abs(expected).max(), 1e-10)
+
+
+def test_vector_field_solvers_recover_the_velocity(sphere):
+    """Decompose V = ∇χ + r̂×∇ψ with odd and even orders in both potentials."""
+    grid, radius, theta, phi = sphere
+    psi_t, psi_p = np.add(
+        _grad_ylm(2, 1, radius, theta, phi), _grad_ylm(3, 2, radius, theta, phi)
+    )
+    chi_t, chi_p = np.add(
+        _grad_ylm(3, 1, radius, theta, phi), _grad_ylm(4, 3, radius, theta, phi)
+    )
+    rot, div = (-psi_p, psi_t), (chi_t, chi_p)
+    v_theta, v_phi = (jnp.asarray(r + d) for r, d in zip(rot, div, strict=True))
+    _, _, v_rot, v_div = sdx.SphericalHelmholtzDecomposition(grid).decompose(
+        v_theta, v_phi
+    )
+    scale = float(jnp.abs(v_phi).max())
+    for got, expected in zip((*v_rot, *v_div), (*rot, *div), strict=True):
+        _assert_close(got, expected, scale, 1e-10)
 
 
 @pytest.mark.slow

@@ -129,6 +129,31 @@ CASES: dict[str, tuple[Callable[[], Callable], tuple[int, ...]]] = {
 }
 
 
+def _decompose(u):
+    solver = sdx.SphericalHelmholtzDecomposition(_sphere2d())
+    _, _, v_rot, v_div = solver.decompose(u, jnp.cos(u))
+    return jnp.stack([*v_rot, *v_div])
+
+
+CASES |= {
+    "SphericalDivergenceInversionSolver": (
+        lambda: (
+            lambda u: sdx.SphericalDivergenceInversionSolver(_sphere2d()).solve(u)[1][0]
+        ),
+        (8, 16),
+    ),
+    "SphericalHelmholtzDecomposition": (lambda: _decompose, (8, 16)),
+    "SphericalDerivative2D.advection_scalar": (
+        lambda: (
+            lambda u: sdx.SphericalDerivative2D(_sphere2d()).advection_scalar(
+                jnp.sin(u), jnp.cos(u), u
+            )
+        ),
+        (8, 16),
+    ),
+}
+
+
 def _case(name):
     make, shape = CASES[name]
     rng = np.random.default_rng(abs(hash(name)) % 2**32)
@@ -145,22 +170,7 @@ def _close(a, b, rtol=1e-10):
     return np.abs(a - b).max() <= rtol * max(np.abs(b).max(), 1.0)
 
 
-# gh-98: the GFD solvers convert a traced array to NumPy inside solve().
-_JIT_XFAIL = {"SphericalVorticityInversionSolver"}
-
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        pytest.param(
-            name,
-            marks=pytest.mark.xfail(
-                name in _JIT_XFAIL, reason="gh-98: not jittable", strict=True
-            ),
-        )
-        for name in CASES
-    ],
-)
+@pytest.mark.parametrize("name", CASES)
 def test_jit(name):
     f, u, _ = _case(name)
     # Wrap in a lambda: jax.jit hashes its callable, and a module (or a bound
@@ -202,3 +212,27 @@ def test_traced_lambda_in_solve_helmholtz_2d():
     fd = (jnp.sum(solve(0.5 + h)) - jnp.sum(solve(0.5 - h))) / (2 * h)
     ad = jax.grad(lambda lam: jnp.sum(solve(lam)))(0.5)
     assert abs(float(ad - fd)) <= 1e-6 * max(abs(float(fd)), 1.0)
+
+
+@pytest.mark.parametrize(
+    "f",
+    [
+        lambda u, a: sdx.SphericalHelmholtzSolver(_sphere2d()).solve(u, alpha=a),
+        lambda u, a: sdx.SphericalFilter2D(_sphere2d()).exponential_filter(u, alpha=a),
+        lambda u, a: sdx.SphericalFilter2D(_sphere2d()).hyperviscosity(u, a, dt=0.1),
+        lambda u, a: sdx.SphericalFilter1D(
+            sdx.SphericalGrid1D.from_N_L(8, np.pi)
+        ).exponential_filter(u[:, 0], alpha=a),
+        lambda u, a: sdx.SphericalFilter1D(
+            sdx.SphericalGrid1D.from_N_L(8, np.pi)
+        ).hyperviscosity(u[:, 0], a, dt=0.1),
+    ],
+    ids=["helmholtz", "exp2d", "hyper2d", "exp1d", "hyper1d"],
+)
+def test_spherical_coefficient_can_be_traced(f):
+    """α and ν are validated only when concrete (gh-103)."""
+    u = jnp.asarray(np.random.default_rng(0).standard_normal((8, 16)))
+    assert _close(jax.jit(f)(u, 0.5), f(u, 0.5))
+    for negative in (-0.5, np.float32(-0.5), jnp.asarray(-0.5)):
+        with pytest.raises(ValueError, match=">= 0"):
+            f(u, negative)

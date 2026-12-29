@@ -43,7 +43,7 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Num
 
-from .grid import SphericalGrid1D, SphericalGrid2D
+from .grid import SphericalGrid1D, SphericalGrid2D, _check_nonnegative
 from .operators import SphericalDerivative2D
 
 
@@ -186,9 +186,9 @@ class SphericalHelmholtzSolver(eqx.Module):
         Float[Array, ...]
             Solution in physical space.
         """
-        if alpha < 0:
-            raise ValueError(f"alpha must be >= 0, got {alpha}")
-        if zero_mean is False and alpha == 0:
+        # A traced α cannot be checked.
+        concrete_alpha = _check_nonnegative("alpha", alpha)
+        if zero_mean is False and concrete_alpha == 0:
             raise ValueError(
                 "zero_mean=False with alpha=0: the l=0 mode of the solution is "
                 "undefined (gh-92). Use zero_mean=None (default) or True."
@@ -348,17 +348,8 @@ class SphericalHelmholtzDecomposition(eqx.Module):
     decomposition for 2D incompressible/irrotational flow, and is the
     foundation of vorticity–divergence spectral GFD models.
 
-    Accuracy note
-    -------------
-    The intermediate divergence and curl rely on
-    :class:`SphericalDerivative2D`, whose colatitude derivative uses a
-    1D Legendre transform column-by-column.  That is exact only for
-    zonal (m = 0) modes; for m ≠ 0 modes there is a small truncation
-    error proportional to the resolved smoothness of V.  The
-    Laplace–Beltrami inversion itself is spectrally exact.  Pipelines
-    that require machine-precision round-trip reconstruction of
-    arbitrary fields should first project V onto its vorticity /
-    divergence in SHT space (future work).
+    The potentials are recovered up to degree Ny − 2: at degree Ny − 1 the
+    divergence and the curl alias (see :class:`SphericalDerivative2D`).
 
     Attributes
     ----------
